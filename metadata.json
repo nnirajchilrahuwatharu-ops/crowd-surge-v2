@@ -1,0 +1,6 @@
+{
+  "name": "Crowd Surge",
+  "description": "Fast-paced 2D mob runner arcade game. Aim your launcher, hit multiplier gates, and hold the defense line against incoming enemy waves.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
