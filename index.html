@@ -227,7 +227,20 @@
     const soundBtn = document.getElementById("sound-btn");
 
     const BEST_KEY = "crowd_surge_best_v1";
-    let bestScore = Number(localStorage.getItem(BEST_KEY) || 0);
+    function readBest() {
+      try {
+        return Number(localStorage.getItem(BEST_KEY) || 0) || 0;
+      } catch (_) {
+        return 0;
+      }
+    }
+    function writeBest(val) {
+      try {
+        localStorage.setItem(BEST_KEY, String(val));
+      } catch (_) {}
+    }
+
+    let bestScore = readBest();
     let sfxEnabled = true;
     let audioCtx = null;
 
@@ -258,27 +271,38 @@
       soundBtn.textContent = sfxEnabled ? "SFX: ON" : "SFX: OFF";
     });
 
-    let width = 0;
-    let height = 0;
+    let width = window.innerWidth;
+    let height = window.innerHeight;
+    let state = "menu"; // "menu" | "playing" | "gameover"
+    let playerX = width * 0.5;
+    let targetX = width * 0.5;
+
     function resize() {
       const rect = canvas.getBoundingClientRect();
+      const prevW = width || rect.width || window.innerWidth || 360;
+      const ratio = playerX / prevW;
       const dpr = Math.min(window.devicePixelRatio || 1, 2);
-      width = rect.width;
-      height = rect.height;
+      width = Math.max(240, rect.width || window.innerWidth || 360);
+      height = Math.max(320, rect.height || window.innerHeight || 640);
       canvas.width = Math.floor(width * dpr);
       canvas.height = Math.floor(height * dpr);
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+      if (state === "menu") {
+        playerX = width * 0.5;
+        targetX = width * 0.5;
+      } else {
+        playerX = Math.max(0, Math.min(width, width * ratio));
+        targetX = Math.max(0, Math.min(width, width * ratio));
+      }
     }
     window.addEventListener("resize", resize);
     resize();
 
-    let state = "menu"; // "menu" | "playing" | "gameover"
     let crowd = 1;
     let score = 0;
     let distance = 0;
     let roadOffset = 0;
-    let playerX = width * 0.5;
-    let targetX = width * 0.5;
     let gates = [];
     let enemies = [];
     let particles = [];
@@ -288,10 +312,10 @@
     let pointerActive = false;
 
     function syncHud() {
-      crowdEl.textContent = Math.max(0, Math.floor(crowd));
-      scoreEl.textContent = Math.floor(score);
-      bestEl.textContent = Math.floor(bestScore);
-      menuBestEl.textContent = Math.floor(bestScore);
+      crowdEl.textContent = String(Math.max(0, Math.floor(crowd)));
+      scoreEl.textContent = String(Math.floor(score));
+      bestEl.textContent = String(Math.floor(bestScore));
+      menuBestEl.textContent = String(Math.floor(bestScore));
     }
     syncHud();
 
@@ -316,6 +340,7 @@
     }
 
     function resetGame() {
+      resize();
       crowd = 1;
       score = 0;
       distance = 0;
@@ -413,7 +438,7 @@
       crowd = 0;
       if (score > bestScore) {
         bestScore = Math.floor(score);
-        localStorage.setItem(BEST_KEY, String(bestScore));
+        writeBest(bestScore);
       }
       reasonEl.textContent = msg;
       finalScoreEl.textContent = String(Math.floor(score));
@@ -535,7 +560,7 @@
 
       if (score > bestScore) {
         bestScore = Math.floor(score);
-        localStorage.setItem(BEST_KEY, String(bestScore));
+        writeBest(bestScore);
       }
       syncHud();
     }
@@ -543,18 +568,15 @@
     function draw() {
       ctx.clearRect(0, 0, width, height);
 
-      // Track
       const trackW = width * 0.88;
       const trackX = (width - trackW) * 0.5;
       ctx.fillStyle = "#1e293b";
       ctx.fillRect(trackX, 0, trackW, height);
 
-      // Side rails
       ctx.fillStyle = "#334155";
       ctx.fillRect(trackX - 8, 0, 8, height);
       ctx.fillRect(trackX + trackW, 0, 8, height);
 
-      // Center dashed line
       ctx.strokeStyle = "rgba(148, 163, 184, 0.25)";
       ctx.lineWidth = 3;
       ctx.setLineDash([20, 28]);
@@ -565,7 +587,6 @@
       ctx.stroke();
       ctx.setLineDash([]);
 
-      // Gates
       for (const g of gates) {
         [g.left, g.right].forEach((side) => {
           ctx.fillStyle = side.good ? "rgba(34, 197, 94, 0.28)" : "rgba(239, 68, 68, 0.28)";
@@ -582,7 +603,6 @@
         });
       }
 
-      // Enemies
       for (const en of enemies) {
         ctx.fillStyle = "rgba(239, 68, 68, 0.25)";
         ctx.strokeStyle = "#ef4444";
@@ -599,7 +619,6 @@
         ctx.fillText(String(en.power), en.x, en.y);
       }
 
-      // Player crowd
       const playerY = height * 0.78;
       const visualCount = Math.min(28, Math.max(1, Math.floor(crowd)));
       for (let i = 0; i < visualCount; i++) {
@@ -614,7 +633,6 @@
         ctx.fill();
       }
 
-      // Particles
       for (const p of particles) {
         ctx.globalAlpha = Math.max(0, p.life / p.maxLife);
         ctx.fillStyle = p.color;
@@ -624,7 +642,6 @@
       }
       ctx.globalAlpha = 1;
 
-      // Popups
       for (const pop of popups) {
         ctx.globalAlpha = Math.max(0, pop.life / 0.85);
         ctx.fillStyle = pop.color;
