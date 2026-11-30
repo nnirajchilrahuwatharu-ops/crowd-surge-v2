@@ -1,0 +1,33 @@
+{
+  "id": "/",
+  "name": "Crowd Surge",
+  "short_name": "Crowd Surge",
+  "description": "Fast-paced 2D mob runner arcade game. Aim your launcher, hit multiplier gates, and hold the defense line against incoming enemy waves.",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "orientation": "portrait",
+  "theme_color": "#0284c7",
+  "background_color": "#38bdf8",
+  "categories": ["games", "arcade"],
+  "icons": [
+    {
+      "src": "/pwa-192x192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/pwa-512x512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/pwa-maskable-512x512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ]
+}

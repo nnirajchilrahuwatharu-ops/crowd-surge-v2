@@ -1,666 +1,2673 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
-<head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <meta name="theme-color" content="#090d16" />
-  <meta name="apple-mobile-web-app-capable" content="yes" />
-  <meta name="mobile-web-app-capable" content="yes" />
-  <title>Crowd Surge</title>
-  <style>
-    * {
-      box-sizing: border-box;
-      user-select: none;
-      -webkit-user-select: none;
-      -webkit-tap-highlight-color: transparent;
-    }
+  <head>
+    <meta charset="UTF-8" />
+    <meta
+      name="viewport"
+      content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover"
+    />
+    <title>Crowd Surge</title>
+    <meta
+      name="description"
+      content="Fast-paced 2D mob runner arcade game. Aim your launcher, hit multiplier gates, and hold the defense line against incoming enemy waves."
+    />
+    <meta property="og:title" content="Crowd Surge" />
+    <meta
+      property="og:description"
+      content="Fast-paced 2D mob runner arcade game. Aim your launcher, hit multiplier gates, and hold the defense line against incoming enemy waves."
+    />
+    <meta property="og:type" content="website" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="theme-color" content="#0284c7" />
+    <meta name="mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+    <meta name="apple-mobile-web-app-title" content="Crowd Surge" />
+    <link rel="manifest" href="/manifest.json" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+    <link rel="icon" type="image/svg+xml" href="/icon.svg" />
+    <link rel="icon" type="image/png" sizes="192x192" href="/pwa-192x192.png" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,400..700;1,9..40,400..700&family=JetBrains+Mono:wght@500;700&family=Outfit:wght@600;700;800&display=swap"
+      rel="stylesheet"
+    />
+    <style>
+      :root {
+        --font-display: "Outfit", ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+        --font-sans: "DM Sans", ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+        --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      }
 
-    html, body {
-      margin: 0;
-      padding: 0;
-      width: 100%;
-      height: 100%;
-      overflow: hidden;
-      background: #090d16;
-      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-      color: #f8fafc;
-      touch-action: none;
-    }
+      *,
+      *::before,
+      *::after {
+        box-sizing: border-box;
+        margin: 0;
+        padding: 0;
+      }
 
-    #game-wrap {
-      position: relative;
-      width: 100vw;
-      height: 100vh;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      background: radial-gradient(circle at top, #172554 0%, #090d16 70%);
-    }
+      html,
+      body {
+        width: 100%;
+        height: 100%;
+        min-height: 100dvh;
+        overflow: hidden;
+        background-color: #38bdf8;
+        color: #0f172a;
+        font-family: var(--font-sans);
+        -webkit-font-smoothing: antialiased;
+        -moz-osx-font-smoothing: grayscale;
+        touch-action: none;
+        overscroll-behavior: none;
+      }
 
-    canvas {
-      display: block;
-      width: 100%;
-      height: 100%;
-      max-width: 540px;
-      box-shadow: 0 0 50px rgba(0, 0, 0, 0.75);
-      background: #0f172a;
-    }
+      ::selection {
+        background-color: rgba(56, 189, 248, 0.3);
+      }
 
-    .hud {
-      position: absolute;
-      top: 14px;
-      left: 50%;
-      transform: translateX(-50%);
-      width: calc(100% - 24px);
-      max-width: 516px;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 8px;
-      pointer-events: none;
-      z-index: 10;
-    }
+      button {
+        font: inherit;
+        border: 0;
+        margin: 0;
+        padding: 0;
+        background: none;
+        color: inherit;
+        cursor: pointer;
+        touch-action: manipulation;
+      }
 
-    .pill {
-      background: rgba(15, 23, 42, 0.78);
-      border: 1px solid rgba(148, 163, 184, 0.25);
-      backdrop-filter: blur(8px);
-      padding: 8px 12px;
-      border-radius: 999px;
-      font-size: 13px;
-      font-weight: 700;
-      letter-spacing: 0.3px;
-      white-space: nowrap;
-    }
+      ul {
+        list-style: none;
+      }
 
-    .pill span {
-      color: #38bdf8;
-    }
+      .is-hidden {
+        display: none !important;
+      }
 
-    .sound-btn {
-      pointer-events: auto;
-      background: rgba(15, 23, 42, 0.85);
-      border: 1px solid rgba(148, 163, 184, 0.3);
-      color: #f8fafc;
-      border-radius: 999px;
-      padding: 8px 12px;
-      font-size: 13px;
-      font-weight: 700;
-      cursor: pointer;
-    }
+      .font-mono-num {
+        font-family: var(--font-mono);
+        font-variant-numeric: tabular-nums;
+      }
 
-    .overlay {
-      position: absolute;
-      inset: 0;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      padding: 20px;
-      background: rgba(9, 13, 22, 0.76);
-      backdrop-filter: blur(6px);
-      z-index: 20;
-    }
+      .font-display {
+        font-family: var(--font-display);
+      }
 
-    .hidden {
-      display: none !important;
-    }
+      /* Fullscreen Game Container */
+      .game-container,
+      #game-container {
+        position: fixed !important;
+        top: 0 !important;
+        left: 0 !important;
+        width: 100vw !important;
+        height: 100dvh !important;
+        max-width: none !important;
+        max-height: none !important;
+        aspect-ratio: auto !important;
+        transform: none !important;
+        overflow: hidden;
+        user-select: none;
+        -webkit-user-select: none;
+        touch-action: none;
+        display: flex;
+        flex-direction: column;
+      }
 
-    .card {
-      width: 100%;
-      max-width: 390px;
-      background: #111827;
-      border: 1px solid rgba(148, 163, 184, 0.22);
-      border-radius: 20px;
-      padding: 24px 20px;
-      text-align: center;
-      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.65);
-    }
+      /* Fullscreen Canvas */
+      #arena-canvas,
+      canvas {
+        position: fixed;
+        inset: 0;
+        display: block;
+        width: 100%;
+        height: 100%;
+        touch-action: none;
+        user-select: none;
+        -webkit-user-select: none;
+        cursor: crosshair;
+        z-index: 1;
+      }
 
-    h1 {
-      margin: 0 0 8px;
-      font-size: 28px;
-      font-weight: 900;
-      letter-spacing: 0.5px;
-      color: #38bdf8;
-    }
+      /* Top HUD */
+      .hud-header {
+        position: relative;
+        z-index: 10;
+        min-height: 3.5rem;
+        padding: max(0.375rem, env(safe-area-inset-top)) max(1rem, env(safe-area-inset-right)) 0.375rem max(1rem, env(safe-area-inset-left));
+        background: rgba(255, 255, 255, 0.9);
+        backdrop-filter: blur(8px);
+        -webkit-backdrop-filter: blur(8px);
+        border-bottom: 1px solid rgba(186, 230, 253, 0.9);
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 0.75rem;
+        flex-shrink: 0;
+      }
 
-    p {
-      margin: 0 0 16px;
-      font-size: 14px;
-      line-height: 1.5;
-      color: #cbd5e1;
-    }
+      .hud-stats {
+        display: flex;
+        align-items: center;
+        gap: 0.875rem;
+        min-width: 0;
+      }
 
-    .stats-row {
-      display: flex;
-      justify-content: space-around;
-      background: #0b1120;
-      border-radius: 14px;
-      padding: 12px;
-      margin-bottom: 18px;
-      font-size: 13px;
-    }
+      .hud-stat {
+        display: flex;
+        flex-direction: column;
+      }
 
-    .stats-row strong {
-      display: block;
-      font-size: 18px;
-      color: #facc15;
-      margin-top: 2px;
-    }
+      .hud-stat-squad,
+      .hud-stat-best,
+      .hud-divider-squad,
+      .hud-divider-best {
+        display: none;
+        flex-direction: column;
+      }
 
-    .btn {
-      width: 100%;
-      border: none;
-      border-radius: 14px;
-      padding: 14px 18px;
-      font-size: 16px;
-      font-weight: 800;
-      cursor: pointer;
-      color: #090d16;
-      background: linear-gradient(135deg, #38bdf8, #22c55e);
-      box-shadow: 0 10px 24px rgba(34, 197, 94, 0.28);
-    }
+      .hud-divider {
+        height: 1.5rem;
+        width: 1px;
+        background-color: #cbd5e1;
+      }
 
-    .btn:active {
-      transform: scale(0.98);
-    }
+      .hud-label {
+        font-size: 11px;
+        font-weight: 500;
+        color: #64748b;
+        line-height: 1;
+      }
 
-    .hint {
-      margin-top: 12px;
-      font-size: 12px;
-      color: #94a3b8;
-    }
-  </style>
-</head>
-<body>
-  <div id="game-wrap">
-    <div class="hud">
-      <div class="pill">CROWD: <span id="crowd-val">1</span></div>
-      <div class="pill">SCORE: <span id="score-val">0</span></div>
-      <div class="pill">BEST: <span id="best-val">0</span></div>
-      <button id="sound-btn" class="sound-btn" type="button">SFX: ON</button>
-    </div>
+      .hud-value {
+        font-size: 1rem;
+        font-weight: 700;
+        line-height: 1.25;
+        color: #0f172a;
+      }
 
-    <canvas id="game-canvas"></canvas>
+      .hud-value-wave {
+        color: #2563eb;
+      }
 
-    <div id="start-overlay" class="overlay">
-      <div class="card">
-        <h1>CROWD SURGE</h1>
-        <p>Swipe left/right (or use Arrow/A-D keys) to guide your squad through multiplier gates, dodge traps, and smash rivals!</p>
-        <div class="stats-row">
-          <div>BEST SCORE<strong id="menu-best">0</strong></div>
-          <div>MODE<strong>ARCADE</strong></div>
+      .hud-value-squad {
+        color: #0284c7;
+      }
+
+      .hud-value-best {
+        color: #334155;
+      }
+
+      .hud-actions {
+        display: flex;
+        align-items: center;
+        gap: 0.375rem;
+        flex-shrink: 0;
+      }
+
+      .breach-warning {
+        font-size: 0.75rem;
+        font-weight: 700;
+        color: #dc2626;
+        margin-right: 0.25rem;
+        white-space: nowrap;
+      }
+
+      .btn-fire-speed {
+        height: 2.5rem;
+        padding: 0 0.625rem;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 0.25rem;
+        border-radius: 0.75rem;
+        background-color: #f0f9ff;
+        border: 1px solid #bae6fd;
+        color: #1d4ed8;
+        font-size: 0.75rem;
+        font-weight: 700;
+        white-space: nowrap;
+        transition: background-color 150ms ease;
+      }
+
+      .btn-fire-speed:hover {
+        background-color: #e0f2fe;
+      }
+
+      .btn-icon {
+        height: 2.5rem;
+        width: 2.5rem;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        border-radius: 0.75rem;
+        color: #475569;
+        transition: background-color 150ms ease, color 150ms ease;
+      }
+
+      .btn-icon:hover {
+        color: #0f172a;
+        background-color: #e0f2fe;
+      }
+
+      .btn-icon-danger:hover {
+        color: #dc2626;
+        background-color: #fef2f2;
+      }
+
+      .icon {
+        width: 1rem;
+        height: 1rem;
+        flex-shrink: 0;
+      }
+
+      .icon-sm {
+        width: 0.875rem;
+        height: 0.875rem;
+        flex-shrink: 0;
+      }
+
+      /* Focus Ring */
+      .focus-ring:focus-visible {
+        outline: none;
+        box-shadow: 0 0 0 2px #3b82f6;
+      }
+
+      .focus-ring-emerald:focus-visible {
+        outline: none;
+        box-shadow: 0 0 0 2px #10b981;
+      }
+
+      .focus-ring-danger:focus-visible {
+        outline: none;
+        box-shadow: 0 0 0 2px #ef4444;
+      }
+
+      /* Overlays */
+      .overlay {
+        position: fixed;
+        inset: 0;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        padding: max(1rem, env(safe-area-inset-top)) max(1rem, env(safe-area-inset-right)) max(1rem, env(safe-area-inset-bottom)) max(1rem, env(safe-area-inset-left));
+        text-align: center;
+        z-index: 20;
+        overflow-y: auto;
+      }
+
+      .overlay-title {
+        background-color: rgba(12, 74, 110, 0.2);
+        backdrop-filter: blur(2px);
+        -webkit-backdrop-filter: blur(2px);
+      }
+
+      .overlay-pause {
+        background-color: rgba(12, 74, 110, 0.25);
+        backdrop-filter: blur(4px);
+        -webkit-backdrop-filter: blur(4px);
+      }
+
+      .overlay-gameover {
+        background-color: rgba(12, 74, 110, 0.3);
+        backdrop-filter: blur(4px);
+        -webkit-backdrop-filter: blur(4px);
+      }
+
+      .card {
+        width: 100%;
+        max-width: 348px;
+        background-color: #ffffff;
+        border-radius: 1.5rem;
+        padding: 1.5rem;
+        box-shadow: 0 25px 50px -12px rgba(8, 47, 73, 0.22);
+        border: 2px solid #ffffff;
+        display: flex;
+        flex-direction: column;
+        gap: 1.125rem;
+      }
+
+      .card-pause {
+        max-width: 320px;
+      }
+
+      .title-hero {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 0.75rem;
+      }
+
+      .title-badge {
+        width: 100%;
+        background: linear-gradient(to bottom, #3b82f6, #2563eb);
+        border: 1px solid rgba(96, 165, 250, 0.7);
+        border-radius: 1rem;
+        padding: 0.875rem 1.25rem;
+        box-shadow: 0 4px 0 #1d4ed8;
+      }
+
+      .title-heading {
+        font-size: 1.875rem;
+        line-height: 1.2;
+        font-weight: 800;
+        letter-spacing: -0.025em;
+        color: #ffffff;
+        text-shadow: 0 1px 2px rgba(0, 0, 0, 0.15);
+      }
+
+      .card-subtitle {
+        font-size: 0.875rem;
+        color: #475569;
+        line-height: 1.55;
+      }
+
+      .overlay-heading {
+        font-size: 1.875rem;
+        line-height: 1.2;
+        font-weight: 800;
+        color: #0f172a;
+      }
+
+      .stack-sm {
+        display: flex;
+        flex-direction: column;
+        gap: 0.375rem;
+      }
+
+      .stack-md {
+        display: flex;
+        flex-direction: column;
+        gap: 0.5rem;
+      }
+
+      .stack-btn {
+        display: flex;
+        flex-direction: column;
+        gap: 0.625rem;
+      }
+
+      .control-group {
+        text-align: left;
+      }
+
+      .control-header {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        font-size: 0.75rem;
+        font-weight: 600;
+        color: #475569;
+      }
+
+      .control-header-value-blue {
+        color: #1d4ed8;
+      }
+
+      .control-header-value-sky {
+        color: #0369a1;
+      }
+
+      .control-desc {
+        font-size: 0.75rem;
+        color: #64748b;
+        line-height: 1.375;
+      }
+
+      /* Segmented Control */
+      .segmented {
+        display: grid;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 0.25rem;
+        padding: 0.25rem;
+        background-color: #f1f5f9;
+        border: 1px solid #e2e8f0;
+        border-radius: 0.75rem;
+      }
+
+      .seg-btn {
+        padding: 0.5rem 0.75rem;
+        font-size: 0.75rem;
+        font-weight: 600;
+        border-radius: 0.5rem;
+        white-space: nowrap;
+        color: #334155;
+        transition: background-color 150ms ease, color 150ms ease, box-shadow 150ms ease;
+      }
+
+      .seg-btn:hover {
+        color: #020617;
+        background-color: rgba(255, 255, 255, 0.7);
+      }
+
+      .seg-btn-compact {
+        padding: 0.375rem 0.625rem;
+      }
+
+      .seg-btn.active-blue,
+      .seg-btn.active-blue:hover {
+        background-color: #2563eb;
+        color: #ffffff;
+        box-shadow: 0 1px 2px rgba(0, 0, 0, 0.08);
+      }
+
+      .seg-btn.active-sky,
+      .seg-btn.active-sky:hover {
+        background-color: #0284c7;
+        color: #ffffff;
+        box-shadow: 0 1px 2px rgba(0, 0, 0, 0.08);
+      }
+
+      /* Action Buttons */
+      .btn-emerald-primary {
+        width: 100%;
+        padding: 0.875rem 1.5rem;
+        border-radius: 1rem;
+        background: linear-gradient(to bottom, #10b981, #059669);
+        color: #ffffff;
+        font-weight: 700;
+        font-size: 1rem;
+        box-shadow: 0 4px 0 #047857;
+        white-space: nowrap;
+        transition: transform 100ms ease, box-shadow 100ms ease;
+      }
+
+      .btn-emerald-primary:hover {
+        background: linear-gradient(to bottom, #34d399, #10b981);
+      }
+
+      .btn-emerald-primary:active {
+        transform: translateY(2px);
+        box-shadow: 0 2px 0 #047857;
+      }
+
+      .btn-blue-primary {
+        width: 100%;
+        padding: 0.75rem 1.25rem;
+        border-radius: 1rem;
+        background: linear-gradient(to bottom, #3b82f6, #2563eb);
+        color: #ffffff;
+        font-weight: 700;
+        font-size: 0.875rem;
+        box-shadow: 0 3px 0 #1d4ed8;
+        white-space: nowrap;
+        transition: transform 100ms ease, box-shadow 100ms ease;
+      }
+
+      .btn-blue-primary:hover {
+        background: linear-gradient(to bottom, #60a5fa, #3b82f6);
+      }
+
+      .btn-blue-primary:active {
+        transform: translateY(1px);
+        box-shadow: 0 2px 0 #1d4ed8;
+      }
+
+      .btn-secondary {
+        width: 100%;
+        padding: 0.75rem 1.25rem;
+        border-radius: 1rem;
+        background-color: #f1f5f9;
+        color: #1e293b;
+        font-weight: 600;
+        font-size: 0.875rem;
+        white-space: nowrap;
+        transition: background-color 150ms ease;
+      }
+
+      .btn-secondary:hover {
+        background-color: #e2e8f0;
+      }
+
+      .btn-outline-danger {
+        width: 100%;
+        padding: 0.75rem 1.25rem;
+        border-radius: 1rem;
+        border: 1px solid #e2e8f0;
+        color: #475569;
+        font-weight: 600;
+        font-size: 0.875rem;
+        white-space: nowrap;
+        transition: background-color 150ms ease, border-color 150ms ease, color 150ms ease;
+      }
+
+      .btn-outline-danger:hover {
+        background-color: #fef2f2;
+        border-color: #fecaca;
+        color: #b91c1c;
+      }
+
+      .btn-outline-neutral {
+        width: 100%;
+        padding: 0.75rem 1.25rem;
+        border-radius: 1rem;
+        border: 1px solid #e2e8f0;
+        color: #334155;
+        font-weight: 600;
+        font-size: 0.875rem;
+        white-space: nowrap;
+        transition: background-color 150ms ease;
+      }
+
+      .btn-outline-neutral:hover {
+        background-color: #f1f5f9;
+      }
+
+      .best-footnote {
+        font-size: 0.75rem;
+        color: #64748b;
+      }
+
+      .best-footnote-val {
+        font-weight: 700;
+        color: #1e293b;
+      }
+
+      .controls-hint {
+        font-size: 11px;
+        color: #64748b;
+        line-height: 1.4;
+      }
+
+      /* PWA Install Button & Modal */
+      .btn-install-pwa {
+        width: 100%;
+        padding: 0.6875rem 1rem;
+        border-radius: 0.875rem;
+        background-color: #eff6ff;
+        border: 1px solid #bfdbfe;
+        color: #1d4ed8;
+        font-weight: 700;
+        font-size: 0.8125rem;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 0.5rem;
+        white-space: nowrap;
+        transition: background-color 150ms ease, border-color 150ms ease;
+      }
+
+      .btn-install-pwa:hover {
+        background-color: #dbeafe;
+        border-color: #93c5fd;
+      }
+
+      .modal-backdrop {
+        position: fixed;
+        inset: 0;
+        z-index: 50;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        padding: 1rem;
+        background-color: rgba(15, 23, 42, 0.5);
+        backdrop-filter: blur(4px);
+        -webkit-backdrop-filter: blur(4px);
+      }
+
+      .modal-card {
+        width: 100%;
+        max-width: 320px;
+        background-color: #ffffff;
+        border-radius: 1.25rem;
+        padding: 1.375rem;
+        box-shadow: 0 25px 50px -12px rgba(15, 23, 42, 0.28);
+        display: flex;
+        flex-direction: column;
+        gap: 0.875rem;
+        text-align: left;
+      }
+
+      .modal-title {
+        font-size: 1.125rem;
+        font-weight: 700;
+        color: #0f172a;
+      }
+
+      .modal-body {
+        font-size: 0.875rem;
+        line-height: 1.5;
+        color: #475569;
+      }
+
+      /* Offline Connectivity Pill */
+      .offline-banner {
+        position: fixed;
+        bottom: max(1rem, env(safe-area-inset-bottom));
+        left: max(1rem, env(safe-area-inset-left));
+        z-index: 40;
+        display: inline-flex;
+        align-items: center;
+        gap: 0.5rem;
+        padding: 0.4rem 0.75rem;
+        border-radius: 0.625rem;
+        background-color: #f59e0b;
+        color: #ffffff;
+        font-size: 0.75rem;
+        font-weight: 600;
+        box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.15);
+        pointer-events: none;
+      }
+
+      .offline-dot {
+        width: 0.5rem;
+        height: 0.5rem;
+        border-radius: 9999px;
+        background-color: #ffffff;
+      }
+
+      /* Game Over Summary */
+      .gameover-summary {
+        border-top: 1px solid #e2e8f0;
+        border-bottom: 1px solid #e2e8f0;
+        padding: 0.875rem 0;
+        display: flex;
+        flex-direction: column;
+        gap: 0.5rem;
+      }
+
+      .summary-main-row {
+        display: flex;
+        align-items: baseline;
+        justify-content: space-between;
+      }
+
+      .summary-main-label {
+        font-size: 0.875rem;
+        font-weight: 500;
+        color: #64748b;
+      }
+
+      .summary-main-value {
+        font-size: 1.5rem;
+        font-weight: 700;
+        color: #0f172a;
+      }
+
+      .summary-row {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        font-size: 0.75rem;
+        color: #475569;
+      }
+
+      @media (min-width: 480px) {
+        .hud-stat-squad,
+        .hud-divider-squad {
+          display: flex;
+        }
+      }
+
+      @media (min-width: 640px) {
+        .hud-stat-best,
+        .hud-divider-best {
+          display: flex;
+        }
+        .hud-stats {
+          gap: 1rem;
+        }
+        .title-heading {
+          font-size: 2.25rem;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <div id="game-container" class="game-container">
+      <!-- Fullscreen Canvas -->
+      <canvas id="arena-canvas" aria-label="Crowd Surge game arena"></canvas>
+
+      <!-- Compact Top Arena HUD -->
+      <header class="hud-header">
+        <div class="hud-stats">
+          <div class="hud-stat">
+            <span class="hud-label">Score</span>
+            <span id="hud-score" class="font-mono-num hud-value">0</span>
+          </div>
+
+          <div class="hud-divider" aria-hidden="true"></div>
+
+          <div class="hud-stat">
+            <span class="hud-label">Wave</span>
+            <span id="hud-wave" class="font-mono-num hud-value hud-value-wave">1</span>
+          </div>
+
+          <div class="hud-divider hud-divider-squad" aria-hidden="true"></div>
+
+          <div class="hud-stat-squad">
+            <span class="hud-label">Squad</span>
+            <span id="hud-squad" class="font-mono-num hud-value hud-value-squad">0</span>
+          </div>
+
+          <div class="hud-divider hud-divider-best" aria-hidden="true"></div>
+
+          <div class="hud-stat-best">
+            <span class="hud-label">Best</span>
+            <span id="hud-best" class="font-mono-num hud-value hud-value-best">0</span>
+          </div>
         </div>
-        <button id="start-btn" class="btn" type="button">START SURGE</button>
-        <div class="hint">Tip: Add this page to your Home Screen from browser menu to install.</div>
+
+        <div class="hud-actions">
+          <span id="hud-breach-warning" class="breach-warning is-hidden">Breach Risk</span>
+
+          <button
+            id="btn-hud-fire-speed"
+            type="button"
+            aria-label="Fire speed 1×. Click to change."
+            title="Fire Speed 1× (F)"
+            class="btn-fire-speed font-mono-num focus-ring is-hidden"
+          >
+            <svg
+              class="icon-sm"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              aria-hidden="true"
+            >
+              <path
+                d="M4 14a1 1 0 0 1-.78-1.63l9.9-10.2a.5.5 0 0 1 .86.46l-1.92 6.02A1 1 0 0 0 13 10h7a1 1 0 0 1 .78 1.63l-9.9 10.2a.5.5 0 0 1-.86-.46l1.92-6.02A1 1 0 0 0 11 14z"
+              />
+            </svg>
+            <span id="hud-fire-speed-label">1×</span>
+          </button>
+
+          <button
+            id="btn-mute"
+            type="button"
+            aria-label="Mute audio"
+            title="Mute (M)"
+            class="btn-icon focus-ring"
+          >
+            <svg
+              id="icon-volume-on"
+              class="icon"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              aria-hidden="true"
+            >
+              <path
+                d="M11 4.702a.705.705 0 0 0-1.203-.498L6.413 7.587A1.4 1.4 0 0 1 5.416 8H3a1 1 0 0 0-1 1v6a1 1 0 0 0 1 1h2.416a1.4 1.4 0 0 1 .997.413l3.383 3.384A.705.705 0 0 0 11 19.298z"
+              />
+              <path d="M16 9a5 5 0 0 1 0 6" />
+              <path d="M19.364 18.364a9 9 0 0 0 0-12.728" />
+            </svg>
+            <svg
+              id="icon-volume-off"
+              class="icon is-hidden"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              aria-hidden="true"
+            >
+              <path
+                d="M11 4.702a.705.705 0 0 0-1.203-.498L6.413 7.587A1.4 1.4 0 0 1 5.416 8H3a1 1 0 0 0-1 1v6a1 1 0 0 0 1 1h2.416a1.4 1.4 0 0 1 .997.413l3.383 3.384A.705.705 0 0 0 11 19.298z"
+              />
+              <line x1="22" x2="16" y1="9" y2="15" />
+              <line x1="16" x2="22" y1="9" y2="15" />
+            </svg>
+          </button>
+
+          <button
+            id="btn-hud-pause"
+            type="button"
+            aria-label="Pause game"
+            title="Pause (P)"
+            class="btn-icon focus-ring is-hidden"
+          >
+            <svg
+              id="icon-hud-pause"
+              class="icon"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              aria-hidden="true"
+            >
+              <rect x="14" y="4" width="4" height="16" rx="1" />
+              <rect x="6" y="4" width="4" height="16" rx="1" />
+            </svg>
+            <svg
+              id="icon-hud-play"
+              class="icon is-hidden"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              aria-hidden="true"
+            >
+              <polygon points="6 3 20 12 6 21 6 3" />
+            </svg>
+          </button>
+
+          <button
+            id="btn-hud-quit"
+            type="button"
+            aria-label="Quit game"
+            title="Quit to Menu"
+            class="btn-icon btn-icon-danger focus-ring-danger is-hidden"
+          >
+            <svg
+              class="icon"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              aria-hidden="true"
+            >
+              <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4" />
+              <polyline points="16 17 21 12 16 7" />
+              <line x1="21" x2="9" y1="12" y2="12" />
+            </svg>
+          </button>
+        </div>
+      </header>
+
+      <!-- Title Menu Overlay -->
+      <div id="overlay-title" class="overlay overlay-title">
+        <div class="card">
+          <div class="title-hero">
+            <div class="title-badge">
+              <h1 class="title-heading font-display">Crowd Surge</h1>
+            </div>
+            <p class="card-subtitle">
+              Steer your cannon across the lane, hit multiplier gates, and stop incoming waves before they cross the rail.
+            </p>
+          </div>
+
+          <div class="stack-md control-group">
+            <div class="control-header">
+              <span>Pace</span>
+              <span id="title-pace-label" class="control-header-value-blue">Standard</span>
+            </div>
+            <div role="group" aria-label="Select game pace" class="segmented">
+              <button type="button" data-difficulty="standard" class="seg-btn focus-ring active-blue">Standard</button>
+              <button type="button" data-difficulty="rapid" class="seg-btn focus-ring">Rapid</button>
+              <button type="button" data-difficulty="blitz" class="seg-btn focus-ring">Blitz</button>
+            </div>
+            <p id="title-pace-desc" class="control-desc">Balanced wave speed and steady squad fire rate.</p>
+          </div>
+
+          <div class="stack-sm control-group">
+            <div class="control-header">
+              <span>Fire Speed</span>
+              <span id="title-fire-label" class="font-mono-num control-header-value-sky">1× (6.7/s)</span>
+            </div>
+            <div role="group" aria-label="Select fire speed" class="segmented">
+              <button type="button" data-fire-speed="1" class="seg-btn font-mono-num focus-ring active-sky">1×</button>
+              <button type="button" data-fire-speed="1.5" class="seg-btn font-mono-num focus-ring">1.5×</button>
+              <button type="button" data-fire-speed="2" class="seg-btn font-mono-num focus-ring">2×</button>
+            </div>
+          </div>
+
+          <button id="btn-title-start" type="button" class="btn-emerald-primary focus-ring-emerald">
+            Start Game
+          </button>
+
+          <button id="btn-install-pwa" type="button" class="btn-install-pwa focus-ring is-hidden">
+            <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
+              <polyline points="7 10 12 15 17 10" />
+              <line x1="12" x2="12" y1="15" y2="3" />
+            </svg>
+            <span id="install-pwa-label">Install App</span>
+          </button>
+
+          <button id="btn-download-apk" type="button" class="btn-install-pwa focus-ring">
+            <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <rect x="5" y="2" width="14" height="20" rx="2" ry="2" />
+              <line x1="12" x2="12.01" y1="18" y2="18" />
+            </svg>
+            <span>Download APK</span>
+          </button>
+
+          <p id="title-best-wrap" class="best-footnote is-hidden">
+            Best Score:
+            <span id="title-best-val" class="font-mono-num best-footnote-val">0</span>
+          </p>
+
+          <p class="controls-hint">
+            Drag / A, D / Arrows to steer · F speed · P pause · M mute
+          </p>
+        </div>
+      </div>
+
+      <!-- Pause Overlay -->
+      <div id="overlay-pause" class="overlay overlay-pause is-hidden">
+        <div class="card card-pause">
+          <div class="stack-sm">
+            <h2 class="overlay-heading font-display">Paused</h2>
+            <p class="card-subtitle">
+              Wave <span id="pause-wave" class="font-mono-num hud-value-wave" style="font-weight: 700">1</span>
+              <span aria-hidden="true"> · </span>
+              Score <span id="pause-score" class="font-mono-num" style="font-weight: 700; color: #0f172a">0</span>
+            </p>
+          </div>
+
+          <div class="stack-sm control-group">
+            <div class="control-header">
+              <span>Fire Speed</span>
+              <span id="pause-fire-label" class="font-mono-num control-header-value-sky">1×</span>
+            </div>
+            <div role="group" aria-label="Adjust fire speed" class="segmented">
+              <button type="button" data-fire-speed="1" class="seg-btn seg-btn-compact font-mono-num focus-ring active-sky">1×</button>
+              <button type="button" data-fire-speed="1.5" class="seg-btn seg-btn-compact font-mono-num focus-ring">1.5×</button>
+              <button type="button" data-fire-speed="2" class="seg-btn seg-btn-compact font-mono-num focus-ring">2×</button>
+            </div>
+          </div>
+
+          <div class="stack-btn">
+            <button id="btn-pause-resume" type="button" class="btn-blue-primary focus-ring">Resume</button>
+            <button id="btn-pause-restart" type="button" class="btn-secondary focus-ring">Restart</button>
+            <button id="btn-pause-quit" type="button" class="btn-outline-danger focus-ring-danger">Quit</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Game Over Overlay -->
+      <div id="overlay-gameover" class="overlay overlay-gameover is-hidden">
+        <div class="card">
+          <div class="stack-sm">
+            <h2 class="overlay-heading font-display">Defense Breached</h2>
+            <p id="gameover-reason" class="card-subtitle">Enemy mob broke through your defense line.</p>
+          </div>
+
+          <div class="gameover-summary">
+            <div class="summary-main-row">
+              <span class="summary-main-label">Final Score</span>
+              <span id="gameover-score" class="font-mono-num summary-main-value">0</span>
+            </div>
+            <div class="summary-row">
+              <span>Wave Reached</span>
+              <span id="gameover-wave" class="font-mono-num" style="font-weight: 700; color: #2563eb">1</span>
+            </div>
+            <div class="summary-row">
+              <span>Enemies Defeated</span>
+              <span id="gameover-defeated" class="font-mono-num" style="font-weight: 700; color: #1e293b">0</span>
+            </div>
+            <div class="summary-row">
+              <span>Peak Squad</span>
+              <span id="gameover-peak-squad" class="font-mono-num" style="font-weight: 700; color: #0284c7">0</span>
+            </div>
+            <div class="summary-row">
+              <span>Gates Triggered</span>
+              <span id="gameover-gates" class="font-mono-num" style="font-weight: 700; color: #1e293b">0</span>
+            </div>
+            <div class="summary-row">
+              <span>Best Score</span>
+              <span id="gameover-best" class="font-mono-num" style="font-weight: 700; color: #059669">0</span>
+            </div>
+          </div>
+
+          <div class="stack-btn">
+            <button id="btn-gameover-retry" type="button" class="btn-emerald-primary focus-ring-emerald">Play Again</button>
+            <button id="btn-gameover-quit" type="button" class="btn-outline-neutral focus-ring">Quit</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- iOS Safari Install Guide Modal -->
+      <div id="modal-ios-install" class="modal-backdrop is-hidden" role="dialog" aria-modal="true" aria-labelledby="ios-install-title">
+        <div class="modal-card">
+          <h3 id="ios-install-title" class="modal-title font-display">Install on iPhone / iPad</h3>
+          <p class="modal-body">
+            1. Tap the <strong>Share</strong> button in the Safari toolbar.<br />
+            2. Scroll down and tap <strong>Add to Home Screen</strong>.
+          </p>
+          <button id="btn-ios-install-close" type="button" class="btn-secondary focus-ring">
+            Close
+          </button>
+        </div>
+      </div>
+
+      <!-- Android APK Download & Install Guide Modal -->
+      <div id="modal-apk-download" class="modal-backdrop is-hidden" role="dialog" aria-modal="true" aria-labelledby="apk-modal-title">
+        <div class="modal-card">
+          <h3 id="apk-modal-title" class="modal-title font-display">Download Android APK</h3>
+          <p id="apk-status-text" class="modal-body">
+            Checking APK package availability...
+          </p>
+          <a
+            id="link-apk-direct"
+            href="/crowd-surge.apk"
+            download="Crowd-Surge.apk"
+            class="btn-emerald-primary focus-ring-emerald is-hidden"
+            style="text-align: center; text-decoration: none; display: block;"
+          >
+            Download Crowd-Surge.apk
+          </a>
+          <button
+            id="btn-apk-pwa-fallback"
+            type="button"
+            class="btn-blue-primary focus-ring is-hidden"
+          >
+            Install Full-Screen App Now
+          </button>
+          <div class="modal-body" style="background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 0.75rem; padding: 0.75rem; font-size: 0.75rem;">
+            <strong style="color: #0f172a; display: block; margin-bottom: 0.25rem;">Android Install Steps:</strong>
+            1. Download the <code>.apk</code> file to your phone.<br />
+            2. Open <strong>Settings → Apps → Special app access → Install unknown apps</strong> and enable <strong>Allow from this source</strong> for <strong>Files</strong> or <strong>Chrome</strong>.<br />
+            3. Open the <strong>Files</strong> app → <strong>Downloads</strong> → tap <strong>Crowd-Surge.apk</strong> → tap <strong>Install</strong>.
+          </div>
+          <button id="btn-apk-modal-close" type="button" class="btn-secondary focus-ring">
+            Close
+          </button>
+        </div>
+      </div>
+
+      <!-- Offline Indicator -->
+      <div id="offline-banner" class="offline-banner is-hidden" role="status" aria-live="polite">
+        <span class="offline-dot" aria-hidden="true"></span>
+        <span>Offline Mode — Playing Cached Game</span>
       </div>
     </div>
 
-    <div id="gameover-overlay" class="overlay hidden">
-      <div class="card">
-        <h1>SURGE ENDED</h1>
-        <p id="gameover-reason">Your crowd was wiped out!</p>
-        <div class="stats-row">
-          <div>SCORE<strong id="final-score">0</strong></div>
-          <div>BEST<strong id="final-best">0</strong></div>
-        </div>
-        <button id="restart-btn" class="btn" type="button">PLAY AGAIN</button>
-      </div>
-    </div>
-  </div>
+    <script>
+      (function () {
+        'use strict';
 
-  <script>
-    const canvas = document.getElementById("game-canvas");
-    const ctx = canvas.getContext("2d");
+        // =========================================================================
+        // Config & Constants
+        // =========================================================================
+        const BEST_SCORE_STORAGE_KEY = 'crowd_surge_best_score';
+        const MAX_ACTIVE_PLAYER_UNITS = 200;
 
-    const crowdEl = document.getElementById("crowd-val");
-    const scoreEl = document.getElementById("score-val");
-    const bestEl = document.getElementById("best-val");
-    const menuBestEl = document.getElementById("menu-best");
-    const finalScoreEl = document.getElementById("final-score");
-    const finalBestEl = document.getElementById("final-best");
-    const reasonEl = document.getElementById("gameover-reason");
-    const startOverlay = document.getElementById("start-overlay");
-    const gameOverOverlay = document.getElementById("gameover-overlay");
-    const startBtn = document.getElementById("start-btn");
-    const restartBtn = document.getElementById("restart-btn");
-    const soundBtn = document.getElementById("sound-btn");
+        const DIFFICULTY_CONFIGS = {
+          standard: {
+            id: 'standard',
+            label: 'Standard',
+            description: 'Balanced wave speed and steady squad fire rate.',
+            fireSpeedMultiplier: 1.0,
+            enemySpeedScale: 1.0,
+            enemyCountScale: 1.0,
+            gateInterval: 2.35,
+          },
+          rapid: {
+            id: 'rapid',
+            label: 'Rapid',
+            description: 'Faster enemy advance with quicker gate cycles.',
+            fireSpeedMultiplier: 1.2,
+            enemySpeedScale: 1.22,
+            enemyCountScale: 1.2,
+            gateInterval: 2.0,
+          },
+          blitz: {
+            id: 'blitz',
+            label: 'Blitz',
+            description: 'High-tempo waves and heavy armored captains.',
+            fireSpeedMultiplier: 1.45,
+            enemySpeedScale: 1.42,
+            enemyCountScale: 1.4,
+            gateInterval: 1.75,
+          },
+        };
 
-    const BEST_KEY = "crowd_surge_best_v1";
-    function readBest() {
-      try {
-        return Number(localStorage.getItem(BEST_KEY) || 0) || 0;
-      } catch (_) {
-        return 0;
-      }
-    }
-    function writeBest(val) {
-      try {
-        localStorage.setItem(BEST_KEY, String(val));
-      } catch (_) {}
-    }
+        const FIRE_SPEED_OPTIONS = [
+          { value: 1, label: '1×', rateLabel: '6.7/s' },
+          { value: 1.5, label: '1.5×', rateLabel: '10/s' },
+          { value: 2, label: '2×', rateLabel: '13.3/s' },
+        ];
 
-    let bestScore = readBest();
-    let sfxEnabled = true;
-    let audioCtx = null;
+        const GATE_OPS = [
+          { label: '+5', type: 'add', val: 5, tier: 'normal' },
+          { label: '+10', type: 'add', val: 10, tier: 'normal' },
+          { label: '+20', type: 'add', val: 20, tier: 'rare' },
+          { label: '×6', type: 'mul', val: 6, tier: 'rare' },
+          { label: '×8', type: 'mul', val: 8, tier: 'legendary' },
+          { label: '×20', type: 'mul', val: 20, tier: 'mythic' },
+        ];
 
-    function playTone(freq, duration, type = "sine", gainVal = 0.08) {
-      if (!sfxEnabled) return;
-      try {
-        if (!audioCtx) {
-          audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+        function pickWeightedGateOp(excludeLabel) {
+          const candidates = excludeLabel
+            ? GATE_OPS.filter((op) => op.label !== excludeLabel)
+            : GATE_OPS;
+
+          const weights = candidates.map((op) => {
+            if (op.tier === 'mythic') return 0.7;
+            if (op.tier === 'legendary') return 1.1;
+            if (op.tier === 'rare') return 2.2;
+            return 5;
+          });
+
+          const totalWeight = weights.reduce((sum, w) => sum + w, 0);
+          let roll = Math.random() * totalWeight;
+          for (let i = 0; i < candidates.length; i++) {
+            roll -= weights[i];
+            if (roll <= 0) return candidates[i];
+          }
+          return candidates[0];
         }
-        if (audioCtx.state === "suspended") {
-          audioCtx.resume();
-        }
-        const osc = audioCtx.createOscillator();
-        const gain = audioCtx.createGain();
-        osc.type = type;
-        osc.frequency.setValueAtTime(freq, audioCtx.currentTime);
-        gain.gain.setValueAtTime(gainVal, audioCtx.currentTime);
-        gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + duration);
-        osc.connect(gain);
-        gain.connect(audioCtx.destination);
-        osc.start();
-        osc.stop(audioCtx.currentTime + duration);
-      } catch (_) {}
-    }
 
-    soundBtn.addEventListener("click", () => {
-      sfxEnabled = !sfxEnabled;
-      soundBtn.textContent = sfxEnabled ? "SFX: ON" : "SFX: OFF";
-    });
+        // =========================================================================
+        // Web Audio Sound Engine
+        // =========================================================================
+        class SoundEngine {
+          constructor() {
+            this.ctx = null;
+            this.muted = false;
+            this.lastLaunchTime = 0;
+            this.lastHitTime = 0;
+            this.lastGateTime = 0;
+          }
 
-    let width = window.innerWidth;
-    let height = window.innerHeight;
-    let state = "menu"; // "menu" | "playing" | "gameover"
-    let playerX = width * 0.5;
-    let targetX = width * 0.5;
-
-    function resize() {
-      const rect = canvas.getBoundingClientRect();
-      const prevW = width || rect.width || window.innerWidth || 360;
-      const ratio = playerX / prevW;
-      const dpr = Math.min(window.devicePixelRatio || 1, 2);
-      width = Math.max(240, rect.width || window.innerWidth || 360);
-      height = Math.max(320, rect.height || window.innerHeight || 640);
-      canvas.width = Math.floor(width * dpr);
-      canvas.height = Math.floor(height * dpr);
-      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-
-      if (state === "menu") {
-        playerX = width * 0.5;
-        targetX = width * 0.5;
-      } else {
-        playerX = Math.max(0, Math.min(width, width * ratio));
-        targetX = Math.max(0, Math.min(width, width * ratio));
-      }
-    }
-    window.addEventListener("resize", resize);
-    resize();
-
-    let crowd = 1;
-    let score = 0;
-    let distance = 0;
-    let roadOffset = 0;
-    let gates = [];
-    let enemies = [];
-    let particles = [];
-    let popups = [];
-    let spawnTimer = 0;
-    let keys = { left: false, right: false };
-    let pointerActive = false;
-
-    function syncHud() {
-      crowdEl.textContent = String(Math.max(0, Math.floor(crowd)));
-      scoreEl.textContent = String(Math.floor(score));
-      bestEl.textContent = String(Math.floor(bestScore));
-      menuBestEl.textContent = String(Math.floor(bestScore));
-    }
-    syncHud();
-
-    function spawnBurst(x, y, color, count = 10) {
-      for (let i = 0; i < count; i++) {
-        const angle = (Math.PI * 2 * i) / count + Math.random() * 0.4;
-        const speed = 60 + Math.random() * 140;
-        particles.push({
-          x,
-          y,
-          vx: Math.cos(angle) * speed,
-          vy: Math.sin(angle) * speed,
-          life: 0.45 + Math.random() * 0.25,
-          maxLife: 0.7,
-          color
-        });
-      }
-    }
-
-    function spawnPopup(x, y, text, color) {
-      popups.push({ x, y, text, color, life: 0.85 });
-    }
-
-    function resetGame() {
-      resize();
-      crowd = 1;
-      score = 0;
-      distance = 0;
-      playerX = width * 0.5;
-      targetX = width * 0.5;
-      gates = [];
-      enemies = [];
-      particles = [];
-      popups = [];
-      spawnTimer = 0.35;
-      state = "playing";
-      startOverlay.classList.add("hidden");
-      gameOverOverlay.classList.add("hidden");
-      syncHud();
-      playTone(440, 0.12, "triangle", 0.09);
-    }
-
-    startBtn.addEventListener("click", resetGame);
-    restartBtn.addEventListener("click", resetGame);
-
-    function clampLane(x) {
-      const margin = Math.max(44, width * 0.11);
-      return Math.max(margin, Math.min(width - margin, x));
-    }
-
-    window.addEventListener("keydown", (e) => {
-      if (e.key === "ArrowLeft" || e.key === "a" || e.key === "A") keys.left = true;
-      if (e.key === "ArrowRight" || e.key === "d" || e.key === "D") keys.right = true;
-    });
-
-    window.addEventListener("keyup", (e) => {
-      if (e.key === "ArrowLeft" || e.key === "a" || e.key === "A") keys.left = false;
-      if (e.key === "ArrowRight" || e.key === "d" || e.key === "D") keys.right = false;
-    });
-
-    canvas.addEventListener("pointerdown", (e) => {
-      if (state !== "playing") return;
-      pointerActive = true;
-      const rect = canvas.getBoundingClientRect();
-      targetX = clampLane(e.clientX - rect.left);
-    });
-
-    canvas.addEventListener("pointermove", (e) => {
-      if (!pointerActive || state !== "playing") return;
-      const rect = canvas.getBoundingClientRect();
-      targetX = clampLane(e.clientX - rect.left);
-    });
-
-    window.addEventListener("pointerup", () => {
-      pointerActive = false;
-    });
-
-    function createGateRow() {
-      const y = -50;
-      const halfW = width * 0.44;
-      const center = width * 0.5;
-      const ops = [
-        { label: "+5", fn: (n) => n + 5, good: true },
-        { label: "+10", fn: (n) => n + 10, good: true },
-        { label: "x2", fn: (n) => Math.max(1, n * 2), good: true },
-        { label: "-4", fn: (n) => n - 4, good: false },
-        { label: "-8", fn: (n) => n - 8, good: false },
-        { label: "/2", fn: (n) => Math.floor(n / 2), good: false }
-      ];
-      const leftOp = ops[Math.floor(Math.random() * ops.length)];
-      let rightOp = ops[Math.floor(Math.random() * ops.length)];
-      if (leftOp.good && rightOp.good && Math.random() < 0.65) {
-        rightOp = ops[Math.floor(Math.random() * 3) + 3];
-      }
-
-      gates.push({
-        y,
-        h: 44,
-        left: { x: center - halfW, w: halfW, ...leftOp, hit: false },
-        right: { x: center, w: halfW, ...rightOp, hit: false }
-      });
-    }
-
-    function createEnemySquad() {
-      const margin = Math.max(54, width * 0.14);
-      const x = margin + Math.random() * (width - margin * 2);
-      const power = Math.max(1, Math.floor((1 + distance / 260) * (0.65 + Math.random() * 0.85)));
-      enemies.push({
-        x,
-        y: -40,
-        r: Math.min(34, 18 + Math.min(16, power * 0.35)),
-        power,
-        passed: false
-      });
-    }
-
-    function endGame(msg) {
-      if (state === "gameover") return;
-      state = "gameover";
-      crowd = 0;
-      if (score > bestScore) {
-        bestScore = Math.floor(score);
-        writeBest(bestScore);
-      }
-      reasonEl.textContent = msg;
-      finalScoreEl.textContent = String(Math.floor(score));
-      finalBestEl.textContent = String(Math.floor(bestScore));
-      syncHud();
-      gameOverOverlay.classList.remove("hidden");
-      playTone(150, 0.28, "sawtooth", 0.1);
-    }
-
-    function update(dt) {
-      const speed = Math.min(430, 220 + distance * 0.14);
-      roadOffset = (roadOffset + speed * dt) % 48;
-
-      if (state !== "playing") return;
-
-      distance += speed * dt * 0.1;
-      score += speed * dt * 0.05;
-
-      const moveSpeed = 360;
-      if (keys.left) targetX = clampLane(targetX - moveSpeed * dt);
-      if (keys.right) targetX = clampLane(targetX + moveSpeed * dt);
-
-      playerX += (targetX - playerX) * Math.min(1, dt * 16);
-
-      spawnTimer -= dt;
-      if (spawnTimer <= 0) {
-        if (Math.random() < 0.58) {
-          createGateRow();
-        } else {
-          createEnemySquad();
-        }
-        spawnTimer = Math.max(0.62, 1.18 - Math.min(0.45, distance / 1800));
-      }
-
-      const playerY = height * 0.78;
-      const spreadRadius = Math.min(46, 10 + Math.sqrt(crowd) * 6.5);
-
-      for (let i = gates.length - 1; i >= 0; i--) {
-        const g = gates[i];
-        g.y += speed * dt;
-
-        if (!g.left.hit && g.y + g.h >= playerY - 14 && g.y <= playerY + 14) {
-          if (playerX + spreadRadius >= g.left.x && playerX - spreadRadius <= g.left.x + g.left.w) {
-            g.left.hit = true;
-            g.right.hit = true;
-            crowd = g.left.fn(crowd);
-            score += g.left.good ? 25 : 5;
-            spawnBurst(playerX, playerY - 12, g.left.good ? "#22c55e" : "#ef4444", 12);
-            spawnPopup(playerX, playerY - 26, g.left.label, g.left.good ? "#4ade80" : "#f87171");
-            playTone(g.left.good ? 620 : 210, 0.12, g.left.good ? "triangle" : "square", 0.07);
-            if (crowd <= 0) {
-              endGame("Your crowd dropped to zero at a gate!");
-              return;
+          ensureContext() {
+            if (this.muted || typeof window === 'undefined') return null;
+            if (!this.ctx) {
+              const AudioCtx = window.AudioContext || window.webkitAudioContext;
+              if (!AudioCtx) return null;
+              this.ctx = new AudioCtx();
             }
+            if (this.ctx.state === 'suspended') {
+              try {
+                void this.ctx.resume();
+              } catch (_) {
+                // Ignore autoplay resume errors
+              }
+            }
+            return this.ctx;
+          }
+
+          setMuted(muted) {
+            this.muted = muted;
+          }
+
+          isMuted() {
+            return this.muted;
+          }
+
+          unlock() {
+            this.ensureContext();
+          }
+
+          playLaunch() {
+            const ctx = this.ensureContext();
+            if (!ctx) return;
+            const now = ctx.currentTime;
+            if (now - this.lastLaunchTime < 0.08) return;
+            this.lastLaunchTime = now;
+
+            const osc = ctx.createOscillator();
+            const gain = ctx.createGain();
+            osc.type = 'triangle';
+            osc.frequency.setValueAtTime(340, now);
+            osc.frequency.exponentialRampToValueAtTime(520, now + 0.05);
+
+            gain.gain.setValueAtTime(0.035, now);
+            gain.gain.exponentialRampToValueAtTime(0.001, now + 0.06);
+
+            osc.connect(gain);
+            gain.connect(ctx.destination);
+            osc.start(now);
+            osc.stop(now + 0.065);
+          }
+
+          playGate(isMultiply) {
+            const ctx = this.ensureContext();
+            if (!ctx) return;
+            const now = ctx.currentTime;
+            if (now - this.lastGateTime < 0.07) return;
+            this.lastGateTime = now;
+
+            const osc = ctx.createOscillator();
+            const gain = ctx.createGain();
+            osc.type = 'sine';
+            const base = isMultiply ? 587.33 : 493.88;
+            osc.frequency.setValueAtTime(base, now);
+            osc.frequency.exponentialRampToValueAtTime(base * 1.4, now + 0.09);
+
+            gain.gain.setValueAtTime(0.07, now);
+            gain.gain.exponentialRampToValueAtTime(0.001, now + 0.11);
+
+            osc.connect(gain);
+            gain.connect(ctx.destination);
+            osc.start(now);
+            osc.stop(now + 0.12);
+          }
+
+          playHit(isHeavyKill = false) {
+            const ctx = this.ensureContext();
+            if (!ctx) return;
+            const now = ctx.currentTime;
+            if (now - this.lastHitTime < 0.045) return;
+            this.lastHitTime = now;
+
+            const osc = ctx.createOscillator();
+            const gain = ctx.createGain();
+            osc.type = isHeavyKill ? 'square' : 'sine';
+            osc.frequency.setValueAtTime(isHeavyKill ? 240 : 190, now);
+            osc.frequency.exponentialRampToValueAtTime(85, now + 0.07);
+
+            gain.gain.setValueAtTime(isHeavyKill ? 0.08 : 0.05, now);
+            gain.gain.exponentialRampToValueAtTime(0.001, now + 0.08);
+
+            osc.connect(gain);
+            gain.connect(ctx.destination);
+            osc.start(now);
+            osc.stop(now + 0.085);
+          }
+
+          playWaveAdvance() {
+            const ctx = this.ensureContext();
+            if (!ctx) return;
+            const now = ctx.currentTime;
+            const notes = [440, 554.37, 659.25];
+            notes.forEach((freq, idx) => {
+              const osc = ctx.createOscillator();
+              const gain = ctx.createGain();
+              osc.type = 'triangle';
+              const start = now + idx * 0.045;
+              osc.frequency.setValueAtTime(freq, start);
+              gain.gain.setValueAtTime(0.04, start);
+              gain.gain.exponentialRampToValueAtTime(0.001, start + 0.12);
+              osc.connect(gain);
+              gain.connect(ctx.destination);
+              osc.start(start);
+              osc.stop(start + 0.13);
+            });
+          }
+
+          playGameOver() {
+            const ctx = this.ensureContext();
+            if (!ctx) return;
+            const now = ctx.currentTime;
+            const notes = [329.63, 261.63, 196.0];
+            notes.forEach((freq, idx) => {
+              const osc = ctx.createOscillator();
+              const gain = ctx.createGain();
+              osc.type = 'sawtooth';
+              const start = now + idx * 0.09;
+              osc.frequency.setValueAtTime(freq, start);
+              gain.gain.setValueAtTime(0.07, start);
+              gain.gain.exponentialRampToValueAtTime(0.001, start + 0.22);
+              osc.connect(gain);
+              gain.connect(ctx.destination);
+              osc.start(start);
+              osc.stop(start + 0.24);
+            });
           }
         }
 
-        if (!g.right.hit && g.y + g.h >= playerY - 14 && g.y <= playerY + 14) {
-          if (playerX + spreadRadius >= g.right.x && playerX - spreadRadius <= g.right.x + g.right.w) {
-            g.left.hit = true;
-            g.right.hit = true;
-            crowd = g.right.fn(crowd);
-            score += g.right.good ? 25 : 5;
-            spawnBurst(playerX, playerY - 12, g.right.good ? "#22c55e" : "#ef4444", 12);
-            spawnPopup(playerX, playerY - 26, g.right.label, g.right.good ? "#4ade80" : "#f87171");
-            playTone(g.right.good ? 620 : 210, 0.12, g.right.good ? "triangle" : "square", 0.07);
-            if (crowd <= 0) {
-              endGame("Your crowd dropped to zero at a gate!");
-              return;
-            }
+        const soundEngine = new SoundEngine();
+
+        // =========================================================================
+        // App State & DOM References
+        // =========================================================================
+        function createInitialStats() {
+          return {
+            score: 0,
+            wave: 1,
+            defeated: 0,
+            activeSquad: 0,
+            peakSquad: 0,
+            gatesHit: 0,
+            breachWarning: false,
+            gameOverReason: '',
+          };
+        }
+
+        function loadBestScore() {
+          try {
+            const saved = window.localStorage.getItem(BEST_SCORE_STORAGE_KEY);
+            const parsed = saved ? Number.parseInt(saved, 10) : 0;
+            return Number.isFinite(parsed) && parsed > 0 ? parsed : 0;
+          } catch (_) {
+            return 0;
           }
         }
 
-        if (g.y > height + 80) gates.splice(i, 1);
-      }
+        const appState = {
+          gameState: 'TITLE_MENU', // 'TITLE_MENU' | 'PLAYING' | 'PAUSED' | 'GAME_OVER'
+          difficulty: 'standard',
+          fireSpeed: 1,
+          muted: false,
+          bestScore: loadBestScore(),
+          isNewBest: false,
+          stats: createInitialStats(),
+        };
 
-      for (let i = enemies.length - 1; i >= 0; i--) {
-        const en = enemies[i];
-        en.y += speed * dt;
+        const dom = {
+          hudScore: document.getElementById('hud-score'),
+          hudWave: document.getElementById('hud-wave'),
+          hudSquad: document.getElementById('hud-squad'),
+          hudBest: document.getElementById('hud-best'),
+          hudBreachWarning: document.getElementById('hud-breach-warning'),
+          btnHudFireSpeed: document.getElementById('btn-hud-fire-speed'),
+          hudFireSpeedLabel: document.getElementById('hud-fire-speed-label'),
+          btnMute: document.getElementById('btn-mute'),
+          iconVolumeOn: document.getElementById('icon-volume-on'),
+          iconVolumeOff: document.getElementById('icon-volume-off'),
+          btnHudPause: document.getElementById('btn-hud-pause'),
+          iconHudPause: document.getElementById('icon-hud-pause'),
+          iconHudPlay: document.getElementById('icon-hud-play'),
+          btnHudQuit: document.getElementById('btn-hud-quit'),
 
-        const dx = en.x - playerX;
-        const dy = en.y - playerY;
-        const dist = Math.hypot(dx, dy);
+          overlayTitle: document.getElementById('overlay-title'),
+          titlePaceLabel: document.getElementById('title-pace-label'),
+          titlePaceDesc: document.getElementById('title-pace-desc'),
+          titleFireLabel: document.getElementById('title-fire-label'),
+          btnTitleStart: document.getElementById('btn-title-start'),
+          titleBestWrap: document.getElementById('title-best-wrap'),
+          titleBestVal: document.getElementById('title-best-val'),
 
-        if (!en.passed && dist < en.r + spreadRadius + 6) {
-          en.passed = true;
-          if (crowd > en.power) {
-            crowd -= en.power;
-            score += en.power * 15;
-            spawnBurst(en.x, en.y, "#38bdf8", 16);
-            spawnPopup(en.x, en.y - 18, `-${en.power} SMASH!`, "#38bdf8");
-            playTone(520, 0.14, "triangle", 0.08);
-            enemies.splice(i, 1);
-            continue;
-          } else {
-            spawnBurst(playerX, playerY, "#ef4444", 20);
-            endGame(`Defeated by a rival squad of ${en.power}!`);
+          overlayPause: document.getElementById('overlay-pause'),
+          pauseWave: document.getElementById('pause-wave'),
+          pauseScore: document.getElementById('pause-score'),
+          pauseFireLabel: document.getElementById('pause-fire-label'),
+          btnPauseResume: document.getElementById('btn-pause-resume'),
+          btnPauseRestart: document.getElementById('btn-pause-restart'),
+          btnPauseQuit: document.getElementById('btn-pause-quit'),
+
+          overlayGameover: document.getElementById('overlay-gameover'),
+          gameoverReason: document.getElementById('gameover-reason'),
+          gameoverScore: document.getElementById('gameover-score'),
+          gameoverWave: document.getElementById('gameover-wave'),
+          gameoverDefeated: document.getElementById('gameover-defeated'),
+          gameoverPeakSquad: document.getElementById('gameover-peak-squad'),
+          gameoverGates: document.getElementById('gameover-gates'),
+          gameoverBest: document.getElementById('gameover-best'),
+          btnGameoverRetry: document.getElementById('btn-gameover-retry'),
+          btnGameoverQuit: document.getElementById('btn-gameover-quit'),
+
+          btnInstallPwa: document.getElementById('btn-install-pwa'),
+          installPwaLabel: document.getElementById('install-pwa-label'),
+          btnDownloadApk: document.getElementById('btn-download-apk'),
+          modalApkDownload: document.getElementById('modal-apk-download'),
+          apkStatusText: document.getElementById('apk-status-text'),
+          linkApkDirect: document.getElementById('link-apk-direct'),
+          btnApkPwaFallback: document.getElementById('btn-apk-pwa-fallback'),
+          btnApkModalClose: document.getElementById('btn-apk-modal-close'),
+          modalIosInstall: document.getElementById('modal-ios-install'),
+          btnIosInstallClose: document.getElementById('btn-ios-install-close'),
+          offlineBanner: document.getElementById('offline-banner'),
+
+          titleDifficultyBtns: Array.from(document.querySelectorAll('[data-difficulty]')),
+          fireSpeedBtns: Array.from(document.querySelectorAll('[data-fire-speed]')),
+        };
+
+        // =========================================================================
+        // UI Rendering
+        // =========================================================================
+        function toggleVisible(el, visible) {
+          if (!el) return;
+          el.classList.toggle('is-hidden', !visible);
+        }
+
+        function syncStatsUI() {
+          const s = appState.stats;
+          const displayBest = Math.max(appState.bestScore, s.score);
+
+          dom.hudScore.textContent = s.score.toLocaleString();
+          dom.hudWave.textContent = String(s.wave);
+          dom.hudSquad.textContent = String(s.activeSquad);
+          dom.hudBest.textContent = displayBest.toLocaleString();
+
+          toggleVisible(dom.hudBreachWarning, s.breachWarning && appState.gameState === 'PLAYING');
+
+          if (appState.gameState === 'PAUSED') {
+            dom.pauseWave.textContent = String(s.wave);
+            dom.pauseScore.textContent = s.score.toLocaleString();
+          }
+
+          if (appState.gameState === 'GAME_OVER') {
+            dom.gameoverReason.textContent =
+              s.gameOverReason || 'Enemy mob broke through your defense line.';
+            dom.gameoverScore.textContent = s.score.toLocaleString();
+            dom.gameoverWave.textContent = String(s.wave);
+            dom.gameoverDefeated.textContent = s.defeated.toLocaleString();
+            dom.gameoverPeakSquad.textContent = String(s.peakSquad);
+            dom.gameoverGates.textContent = s.gatesHit.toLocaleString();
+            dom.gameoverBest.textContent =
+              displayBest.toLocaleString() + (appState.isNewBest ? ' · New Best' : '');
+          }
+        }
+
+        function syncControlsAndOverlaysUI() {
+          const gs = appState.gameState;
+          const activeCfg = DIFFICULTY_CONFIGS[appState.difficulty];
+          const activeFireOpt =
+            FIRE_SPEED_OPTIONS.find((opt) => opt.value === appState.fireSpeed) ||
+            FIRE_SPEED_OPTIONS[0];
+          const inActiveRun = gs === 'PLAYING' || gs === 'PAUSED';
+
+          // Overlays
+          toggleVisible(dom.overlayTitle, gs === 'TITLE_MENU');
+          toggleVisible(dom.overlayPause, gs === 'PAUSED');
+          toggleVisible(dom.overlayGameover, gs === 'GAME_OVER');
+
+          // Top HUD buttons
+          toggleVisible(dom.btnHudFireSpeed, inActiveRun);
+          toggleVisible(dom.btnHudPause, inActiveRun);
+          toggleVisible(dom.btnHudQuit, inActiveRun);
+
+          dom.hudFireSpeedLabel.textContent = activeFireOpt.label;
+          dom.btnHudFireSpeed.setAttribute(
+            'aria-label',
+            `Fire speed ${activeFireOpt.label}. Click to change.`
+          );
+          dom.btnHudFireSpeed.setAttribute('title', `Fire Speed ${activeFireOpt.label} (F)`);
+
+          // Pause/Resume HUD icon
+          toggleVisible(dom.iconHudPlay, gs === 'PAUSED');
+          toggleVisible(dom.iconHudPause, gs !== 'PAUSED');
+          dom.btnHudPause.setAttribute('aria-label', gs === 'PAUSED' ? 'Resume game' : 'Pause game');
+          dom.btnHudPause.setAttribute('title', gs === 'PAUSED' ? 'Resume (P)' : 'Pause (P)');
+
+          // Mute icon
+          toggleVisible(dom.iconVolumeOff, appState.muted);
+          toggleVisible(dom.iconVolumeOn, !appState.muted);
+          dom.btnMute.setAttribute('aria-label', appState.muted ? 'Unmute audio' : 'Mute audio');
+          dom.btnMute.setAttribute('title', appState.muted ? 'Unmute (M)' : 'Mute (M)');
+
+          // Pace labels & buttons
+          dom.titlePaceLabel.textContent = activeCfg.label;
+          dom.titlePaceDesc.textContent = activeCfg.description;
+
+          dom.titleDifficultyBtns.forEach((btn) => {
+            btn.classList.toggle('active-blue', btn.dataset.difficulty === appState.difficulty);
+          });
+
+          // Fire speed labels & buttons
+          dom.titleFireLabel.textContent = `${activeFireOpt.label} (${activeFireOpt.rateLabel})`;
+          dom.pauseFireLabel.textContent = activeFireOpt.label;
+
+          dom.fireSpeedBtns.forEach((btn) => {
+            btn.classList.toggle('active-sky', Number(btn.dataset.fireSpeed) === appState.fireSpeed);
+          });
+
+          // Title best score footnote
+          toggleVisible(dom.titleBestWrap, appState.bestScore > 0);
+          dom.titleBestVal.textContent = appState.bestScore.toLocaleString();
+
+          syncStatsUI();
+        }
+
+        // =========================================================================
+        // Fullscreen Canvas Simulation & Renderer
+        // =========================================================================
+        const canvas = document.querySelector('canvas');
+        const ctx = canvas ? canvas.getContext('2d') : null;
+        const prefersReducedMotion =
+          typeof window !== 'undefined' &&
+          window.matchMedia &&
+          window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+        const sim = {
+          width: window.innerWidth || 420,
+          height: window.innerHeight || 760,
+          laneLeft: 10,
+          laneW: 400,
+          score: 0,
+          wave: 1,
+          defeated: 0,
+          peakSquad: 0,
+          gatesHit: 0,
+          fireTimer: 0,
+          spawnTimer: 1.5,
+          trackOffset: 0,
+          recoil: 0,
+          shakeTimer: 0,
+          nextId: 1,
+          breachWarning: false,
+          launcher: {
+            x: 210,
+            y: 680,
+            width: 68,
+            height: 30,
+          },
+          keys: {
+            left: false,
+            right: false,
+          },
+          pointerActive: false,
+          playerUnits: [],
+          enemyUnits: [],
+          gates: [],
+          particles: [],
+          floatingTexts: [],
+        };
+
+        function resizeGameToFullScreen() {
+          if (!canvas) return;
+
+          const dpr = Math.min(window.devicePixelRatio || 1, 2);
+          const width = window.innerWidth;
+          const height = window.innerHeight;
+          if (width <= 0 || height <= 0) return;
+
+          canvas.style.width = width + 'px';
+          canvas.style.height = height + 'px';
+
+          canvas.width = Math.floor(width * dpr);
+          canvas.height = Math.floor(height * dpr);
+
+          if (ctx) {
+            ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+          }
+
+          const prevLaneLeft = sim.laneLeft;
+          const prevLaneW = sim.laneW || width;
+          const relX = Math.max(0, Math.min(1, (sim.launcher.x - prevLaneLeft) / prevLaneW));
+
+          sim.width = width;
+          sim.height = height;
+
+          const maxLaneW = 540;
+          sim.laneW = width <= 560 ? width : Math.min(maxLaneW, width - 32);
+          sim.laneLeft = (width - sim.laneW) / 2;
+
+          sim.launcher.y = Math.max(180, height - 76);
+          const half = sim.launcher.width / 2 + 12;
+          const nextX = sim.laneLeft + relX * sim.laneW;
+          sim.launcher.x = Math.max(
+            sim.laneLeft + half,
+            Math.min(sim.laneLeft + sim.laneW - half, nextX)
+          );
+        }
+
+        function resetSimulation() {
+          sim.score = 0;
+          sim.wave = 1;
+          sim.defeated = 0;
+          sim.peakSquad = 0;
+          sim.gatesHit = 0;
+          sim.fireTimer = 0.12;
+          sim.spawnTimer = 1.65;
+          sim.recoil = 0;
+          sim.shakeTimer = 0;
+          sim.breachWarning = false;
+          sim.playerUnits = [];
+          sim.enemyUnits = [];
+          sim.gates = [];
+          sim.particles = [];
+          sim.floatingTexts = [];
+          sim.launcher.x = sim.laneLeft + sim.laneW * 0.5;
+          sim.launcher.y = Math.max(180, sim.height - 76);
+
+          appState.stats = createInitialStats();
+          syncStatsUI();
+        }
+
+        function clampLauncherX(rawX) {
+          const half = sim.launcher.width / 2 + 12;
+          sim.launcher.x = Math.max(
+            sim.laneLeft + half,
+            Math.min(sim.laneLeft + sim.laneW - half, rawX)
+          );
+        }
+
+        function drawRoundRect(targetCtx, x, y, w, h, r) {
+          if (typeof targetCtx.roundRect === 'function') {
+            targetCtx.roundRect(x, y, w, h, r);
             return;
           }
+          const radius = Math.min(r, w / 2, h / 2);
+          targetCtx.moveTo(x + radius, y);
+          targetCtx.lineTo(x + w - radius, y);
+          targetCtx.quadraticCurveTo(x + w, y, x + w, y + radius);
+          targetCtx.lineTo(x + w, y + h - radius);
+          targetCtx.quadraticCurveTo(x + w, y + h, x + w - radius, y + h);
+          targetCtx.lineTo(x + radius, y + h);
+          targetCtx.quadraticCurveTo(x, y + h, x, y + h - radius);
+          targetCtx.lineTo(x, y + radius);
+          targetCtx.quadraticCurveTo(x, y, x + radius, y);
+          targetCtx.closePath();
         }
 
-        if (en.y > height + 80) enemies.splice(i, 1);
-      }
+        function addBurst(x, y, color, count = 6) {
+          const actualCount = prefersReducedMotion ? Math.min(2, count) : count;
+          for (let i = 0; i < actualCount; i++) {
+            const ang = Math.random() * Math.PI * 2;
+            const spd = 45 + Math.random() * 120;
+            const life = 0.28 + Math.random() * 0.2;
+            sim.particles.push({
+              x,
+              y,
+              vx: Math.cos(ang) * spd,
+              vy: Math.sin(ang) * spd,
+              life,
+              maxLife: life,
+              size: 2.5 + Math.random() * 2.5,
+              color,
+            });
+          }
+        }
 
-      for (let i = particles.length - 1; i >= 0; i--) {
-        const p = particles[i];
-        p.x += p.vx * dt;
-        p.y += p.vy * dt;
-        p.life -= dt;
-        if (p.life <= 0) particles.splice(i, 1);
-      }
+        function addFloatingText(x, y, text, color) {
+          if (prefersReducedMotion) return;
+          sim.floatingTexts.push({
+            x,
+            y,
+            vy: -42,
+            text,
+            color,
+            life: 0.65,
+            maxLife: 0.65,
+          });
+        }
 
-      for (let i = popups.length - 1; i >= 0; i--) {
-        const pop = popups[i];
-        pop.y -= 42 * dt;
-        pop.life -= dt;
-        if (pop.life <= 0) popups.splice(i, 1);
-      }
+        function spawnPlayerUnit(x, y) {
+          if (sim.playerUnits.length >= MAX_ACTIVE_PLAYER_UNITS) return;
+          sim.playerUnits.push({
+            id: sim.nextId++,
+            x: x + (Math.random() - 0.5) * 14,
+            y,
+            r: 7,
+            vx: (Math.random() - 0.5) * 24,
+            vy: -285,
+          });
+          sim.recoil = 5;
+          soundEngine.playLaunch();
+        }
 
-      if (score > bestScore) {
-        bestScore = Math.floor(score);
-        writeBest(bestScore);
-      }
-      syncHud();
-    }
+        function spawnGatePair() {
+          const cfg = DIFFICULTY_CONFIGS[appState.difficulty];
+          const gateY = 12;
+          const sidePad = 12;
+          const centerGap = 14;
+          const gateW = (sim.laneW - sidePad * 2 - centerGap) / 2;
 
-    function draw() {
-      ctx.clearRect(0, 0, width, height);
+          const leftOp = pickWeightedGateOp();
+          const rightOp = pickWeightedGateOp(leftOp.label);
+          const vy = (112 + sim.wave * 5.5) * cfg.enemySpeedScale;
 
-      const trackW = width * 0.88;
-      const trackX = (width - trackW) * 0.5;
-      ctx.fillStyle = "#1e293b";
-      ctx.fillRect(trackX, 0, trackW, height);
+          sim.gates.push({
+            id: sim.nextId++,
+            x: sim.laneLeft + sidePad,
+            y: gateY,
+            w: gateW,
+            h: 38,
+            vy,
+            op: leftOp,
+            triggeredIds: new Set(),
+            pulse: 0,
+          });
 
-      ctx.fillStyle = "#334155";
-      ctx.fillRect(trackX - 8, 0, 8, height);
-      ctx.fillRect(trackX + trackW, 0, 8, height);
+          sim.gates.push({
+            id: sim.nextId++,
+            x: sim.laneLeft + sidePad + gateW + centerGap,
+            y: gateY,
+            w: gateW,
+            h: 38,
+            vy,
+            op: rightOp,
+            triggeredIds: new Set(),
+            pulse: 0,
+          });
+        }
 
-      ctx.strokeStyle = "rgba(148, 163, 184, 0.25)";
-      ctx.lineWidth = 3;
-      ctx.setLineDash([20, 28]);
-      ctx.lineDashOffset = -roadOffset;
-      ctx.beginPath();
-      ctx.moveTo(width * 0.5, 0);
-      ctx.lineTo(width * 0.5, height);
-      ctx.stroke();
-      ctx.setLineDash([]);
+        function spawnEnemyWave() {
+          const cfg = DIFFICULTY_CONFIGS[appState.difficulty];
+          const count = Math.round((7 + sim.wave * 4.5) * cfg.enemyCountScale);
+          const cols = Math.min(8, Math.max(4, Math.floor((sim.laneW - 24) / 48)));
+          const spacingX = (sim.laneW - 44) / Math.max(1, cols - 1);
 
-      for (const g of gates) {
-        [g.left, g.right].forEach((side) => {
-          ctx.fillStyle = side.good ? "rgba(34, 197, 94, 0.28)" : "rgba(239, 68, 68, 0.28)";
-          ctx.strokeStyle = side.good ? "#4ade80" : "#f87171";
-          ctx.lineWidth = 2;
-          ctx.fillRect(side.x + 2, g.y, side.w - 4, g.h);
-          ctx.strokeRect(side.x + 2, g.y, side.w - 4, g.h);
+          const numberedChance = Math.min(0.35, 0.22 + sim.wave * 0.02);
+          const guaranteedHeavyIdx = Math.floor(count / 2);
+          const wavePool = sim.wave === 1 ? [1, 1, 2, 2, 3, 4] : [1, 2, 2, 3, 3, 4];
 
-          ctx.fillStyle = "#ffffff";
-          ctx.font = "800 18px system-ui, sans-serif";
-          ctx.textAlign = "center";
-          ctx.textBaseline = "middle";
-          ctx.fillText(side.label, side.x + side.w * 0.5, g.y + g.h * 0.5);
+          for (let i = 0; i < count; i++) {
+            const col = i % cols;
+            const row = Math.floor(i / cols);
+            const showNumber = i === guaranteedHeavyIdx || Math.random() < numberedChance;
+            const hp = showNumber
+              ? wavePool[Math.floor(Math.random() * wavePool.length)]
+              : 1;
+            const isHeavy = hp >= 2;
+
+            sim.enemyUnits.push({
+              id: sim.nextId++,
+              x: sim.laneLeft + 22 + col * spacingX + (Math.random() - 0.5) * 10,
+              y: 28 - row * 24,
+              r: isHeavy ? 12.5 : showNumber ? 10.5 : 8.5,
+              vx: (Math.random() - 0.5) * 18,
+              vy: (54 + Math.min(62, sim.wave * 3.8)) * cfg.enemySpeedScale,
+              hp,
+              maxHp: hp,
+              isHeavy,
+              showNumber,
+            });
+          }
+        }
+
+        function pushStats(reason = '') {
+          appState.stats = {
+            score: sim.score,
+            wave: sim.wave,
+            defeated: sim.defeated,
+            activeSquad: sim.playerUnits.length,
+            peakSquad: sim.peakSquad,
+            gatesHit: sim.gatesHit,
+            breachWarning: sim.breachWarning,
+            gameOverReason: reason,
+          };
+          syncStatsUI();
+        }
+
+        function triggerGameOver(finalStats) {
+          appState.stats = finalStats;
+          appState.gameState = 'GAME_OVER';
+          if (finalStats.score > appState.bestScore) {
+            appState.bestScore = finalStats.score;
+            appState.isNewBest = true;
+            try {
+              window.localStorage.setItem(BEST_SCORE_STORAGE_KEY, String(finalStats.score));
+            } catch (_) {
+              // Ignore storage quota errors
+            }
+          }
+          syncControlsAndOverlaysUI();
+        }
+
+        let hudSyncAccumulator = 0;
+
+        function updateSimulation(dt) {
+          const H = sim.height;
+          const minX = sim.laneLeft + 6;
+          const maxX = sim.laneLeft + sim.laneW - 6;
+          const cfg = DIFFICULTY_CONFIGS[appState.difficulty];
+
+          // Keyboard steering
+          const keySpeed = 420;
+          if (sim.keys.left && !sim.keys.right) {
+            clampLauncherX(sim.launcher.x - keySpeed * dt);
+          } else if (sim.keys.right && !sim.keys.left) {
+            clampLauncherX(sim.launcher.x + keySpeed * dt);
+          }
+
+          // Scrolling lane markings
+          sim.trackOffset = (sim.trackOffset + dt * (95 + sim.wave * 4)) % 44;
+          if (sim.recoil > 0) sim.recoil = Math.max(0, sim.recoil - dt * 28);
+          if (sim.shakeTimer > 0) sim.shakeTimer = Math.max(0, sim.shakeTimer - dt);
+
+          // Smooth firing pace
+          sim.fireTimer += dt;
+          const baseFireInterval = 0.15;
+          const fireSpeedMultiplier =
+            appState.fireSpeed *
+            (cfg.fireSpeedMultiplier + Math.min(0.25, (sim.wave - 1) * 0.02));
+          const fireInterval = Math.max(0.065, baseFireInterval / (fireSpeedMultiplier || 1));
+          if (sim.fireTimer >= fireInterval) {
+            sim.fireTimer = 0;
+            spawnPlayerUnit(sim.launcher.x, sim.launcher.y - 32);
+          }
+
+          // Spawning gates & enemy waves
+          sim.spawnTimer += dt;
+          if (sim.spawnTimer >= cfg.gateInterval) {
+            sim.spawnTimer = 0;
+            spawnGatePair();
+            if (sim.wave === 1 || Math.random() < 0.82) {
+              spawnEnemyWave();
+            }
+            if (sim.wave > 1) {
+              soundEngine.playWaveAdvance();
+            }
+            sim.wave += 1;
+            pushStats();
+          }
+
+          const applyGateToUnit = (gate, unit) => {
+            if (gate.triggeredIds.has(unit.id)) return;
+            gate.triggeredIds.add(unit.id);
+            gate.pulse = 1;
+            sim.gatesHit += 1;
+            soundEngine.playGate(gate.op.type === 'mul');
+
+            let extra = 0;
+            if (gate.op.type === 'add') {
+              extra = gate.op.val >= 20 ? 10 : Math.min(6, gate.op.val);
+            } else if (gate.op.type === 'mul') {
+              extra = gate.op.val >= 20 ? 12 : Math.min(8, gate.op.val);
+            }
+
+            const allowedSpawn = Math.max(
+              0,
+              Math.min(extra, MAX_ACTIVE_PLAYER_UNITS - sim.playerUnits.length)
+            );
+            for (let k = 0; k < allowedSpawn; k++) {
+              const clone = {
+                id: sim.nextId++,
+                x: Math.max(minX + 6, Math.min(maxX - 6, unit.x + (Math.random() - 0.5) * 18)),
+                y: unit.y - 6 - Math.random() * 8,
+                r: unit.r,
+                vy: unit.vy,
+                vx: (Math.random() - 0.5) * 30,
+              };
+              sim.playerUnits.push(clone);
+              gate.triggeredIds.add(clone.id);
+            }
+
+            const burstColor =
+              gate.op.val >= 20
+                ? '#c084fc'
+                : gate.op.type === 'mul'
+                  ? '#fbbf24'
+                  : '#60a5fa';
+            addBurst(unit.x, unit.y, burstColor, gate.op.val >= 20 ? 5 : 3);
+
+            if (allowedSpawn > 0) {
+              const textColor =
+                gate.op.tier === 'mythic'
+                  ? '#9333ea'
+                  : gate.op.tier === 'legendary'
+                    ? '#b45309'
+                    : gate.op.tier === 'rare'
+                      ? '#6d28d9'
+                      : '#047857';
+              addFloatingText(unit.x, gate.y + 8, gate.op.label, textColor);
+            }
+          };
+
+          // Update gates & multiply passing units
+          for (let i = sim.gates.length - 1; i >= 0; i--) {
+            const g = sim.gates[i];
+            g.y += g.vy * dt;
+            if (g.pulse > 0) g.pulse = Math.max(0, g.pulse - dt * 5);
+
+            for (let j = 0; j < sim.playerUnits.length; j++) {
+              const u = sim.playerUnits[j];
+              if (g.triggeredIds.has(u.id)) continue;
+              if (
+                u.x + u.r > g.x &&
+                u.x - u.r < g.x + g.w &&
+                u.y - u.r < g.y + g.h &&
+                u.y + u.r > g.y
+              ) {
+                applyGateToUnit(g, u);
+              }
+            }
+
+            if (g.y > H + 60) {
+              sim.gates.splice(i, 1);
+            }
+          }
+
+          // Update player units
+          for (let i = sim.playerUnits.length - 1; i >= 0; i--) {
+            const u = sim.playerUnits[i];
+            u.x += u.vx * dt;
+            u.y += u.vy * dt;
+            if (u.x < minX + u.r) {
+              u.x = minX + u.r;
+              u.vx = Math.abs(u.vx);
+            }
+            if (u.x > maxX - u.r) {
+              u.x = maxX - u.r;
+              u.vx = -Math.abs(u.vx);
+            }
+            if (u.y < -35) {
+              sim.playerUnits.splice(i, 1);
+            }
+          }
+
+          if (sim.playerUnits.length > sim.peakSquad) {
+            sim.peakSquad = sim.playerUnits.length;
+          }
+
+          // Update enemy units & check collisions
+          let closestEnemyY = -100;
+          const defenseLineY = sim.launcher.y + 14;
+
+          for (let i = sim.enemyUnits.length - 1; i >= 0; i--) {
+            const e = sim.enemyUnits[i];
+            e.x += e.vx * dt;
+            e.y += e.vy * dt;
+
+            if (e.x < minX + e.r) {
+              e.x = minX + e.r;
+              e.vx = Math.abs(e.vx);
+            }
+            if (e.x > maxX - e.r) {
+              e.x = maxX - e.r;
+              e.vx = -Math.abs(e.vx);
+            }
+
+            let enemyRemoved = false;
+            for (let j = sim.playerUnits.length - 1; j >= 0; j--) {
+              const p = sim.playerUnits[j];
+              const dx = e.x - p.x;
+              const dy = e.y - p.y;
+              const hitDist = e.r + p.r + 2;
+              if (dx * dx + dy * dy < hitDist * hitDist) {
+                sim.playerUnits.splice(j, 1);
+                e.hp -= 1;
+
+                if (e.hp <= 0) {
+                  sim.enemyUnits.splice(i, 1);
+                  sim.defeated += 1;
+                  const pts = e.isHeavy ? 35 : 10;
+                  sim.score += pts;
+                  addBurst(e.x, e.y, e.isHeavy ? '#f59e0b' : '#fb923c', e.isHeavy ? 12 : 7);
+                  if (e.isHeavy) {
+                    addFloatingText(e.x, e.y - 6, `+${pts}`, '#b45309');
+                    sim.shakeTimer = 0.12;
+                  }
+                  soundEngine.playHit(e.isHeavy);
+                  enemyRemoved = true;
+                  break;
+                } else {
+                  addBurst(p.x, p.y, '#f87171', 4);
+                  soundEngine.playHit(false);
+                }
+              }
+            }
+
+            if (enemyRemoved) continue;
+
+            if (e.y > closestEnemyY) {
+              closestEnemyY = e.y;
+            }
+
+            if (e.y + e.r * 0.5 >= defenseLineY) {
+              const reason = e.isHeavy
+                ? 'An armored enemy captain breached your defense line.'
+                : 'Enemy mob broke through your defense line.';
+              soundEngine.playGameOver();
+              sim.breachWarning = true;
+              triggerGameOver({
+                score: sim.score,
+                wave: sim.wave,
+                defeated: sim.defeated,
+                activeSquad: sim.playerUnits.length,
+                peakSquad: sim.peakSquad,
+                gatesHit: sim.gatesHit,
+                breachWarning: true,
+                gameOverReason: reason,
+              });
+              return;
+            }
+          }
+
+          sim.breachWarning = closestEnemyY > defenseLineY - 125;
+
+          // Update particles
+          for (let i = sim.particles.length - 1; i >= 0; i--) {
+            const pt = sim.particles[i];
+            pt.x += pt.vx * dt;
+            pt.y += pt.vy * dt;
+            pt.life -= dt;
+            if (pt.life <= 0) {
+              sim.particles.splice(i, 1);
+            }
+          }
+
+          // Update floating texts
+          for (let i = sim.floatingTexts.length - 1; i >= 0; i--) {
+            const ft = sim.floatingTexts[i];
+            ft.y += ft.vy * dt;
+            ft.life -= dt;
+            if (ft.life <= 0) {
+              sim.floatingTexts.splice(i, 1);
+            }
+          }
+
+          hudSyncAccumulator += dt;
+          if (hudSyncAccumulator >= 0.1) {
+            hudSyncAccumulator = 0;
+            pushStats();
+          }
+        }
+
+        function drawGun(gunCtx, x, y, recoilOffset = 0) {
+          gunCtx.save();
+          gunCtx.translate(x, y + recoilOffset);
+
+          // Base platform
+          gunCtx.fillStyle = '#1e293b';
+          gunCtx.beginPath();
+          drawRoundRect(gunCtx, -34, -8, 68, 24, 10);
+          gunCtx.fill();
+          gunCtx.strokeStyle = '#38bdf8';
+          gunCtx.lineWidth = 2;
+          gunCtx.stroke();
+
+          // Gun Barrel
+          gunCtx.fillStyle = '#475569';
+          gunCtx.fillRect(-10, -28, 20, 22);
+          gunCtx.strokeStyle = '#94a3b8';
+          gunCtx.strokeRect(-10, -28, 20, 22);
+
+          // Barrel Tip (Glowing Muzzle)
+          gunCtx.fillStyle = '#38bdf8';
+          gunCtx.fillRect(-12, -32, 24, 5);
+
+          // Center Energy Core
+          gunCtx.fillStyle = '#0ea5e9';
+          gunCtx.beginPath();
+          gunCtx.arc(0, 3, 8, 0, Math.PI * 2);
+          gunCtx.fill();
+
+          gunCtx.restore();
+        }
+
+        function renderScene() {
+          if (!ctx) return;
+          const W = sim.width;
+          const H = sim.height;
+          const laneLeft = sim.laneLeft;
+          const laneW = sim.laneW;
+          const laneCenter = laneLeft + laneW / 2;
+          const defenseLineY = sim.launcher.y + 14;
+
+          ctx.save();
+          if (sim.shakeTimer > 0 && !prefersReducedMotion) {
+            const mag = sim.shakeTimer * 18;
+            ctx.translate((Math.random() - 0.5) * mag, (Math.random() - 0.5) * mag);
+          }
+
+          // Vibrant full-screen sky backdrop behind the lane
+          const skyGrad = ctx.createLinearGradient(0, 0, 0, H);
+          skyGrad.addColorStop(0, '#38bdf8');
+          skyGrad.addColorStop(0.55, '#7dd3fc');
+          skyGrad.addColorStop(1, '#bae6fd');
+          ctx.fillStyle = skyGrad;
+          ctx.fillRect(0, 0, W, H);
+
+          // Soft sunlit horizon glow
+          const sunGrad = ctx.createRadialGradient(
+            laneCenter,
+            56,
+            10,
+            laneCenter,
+            56,
+            Math.max(W, H) * 0.65
+          );
+          sunGrad.addColorStop(0, 'rgba(255, 255, 255, 0.55)');
+          sunGrad.addColorStop(1, 'rgba(255, 255, 255, 0)');
+          ctx.fillStyle = sunGrad;
+          ctx.fillRect(0, 0, W, H * 0.55);
+
+          // Bright arcade runner track gradient
+          const trackGrad = ctx.createLinearGradient(0, 0, 0, H);
+          trackGrad.addColorStop(0, '#e0f2fe');
+          trackGrad.addColorStop(0.32, '#f8fafc');
+          trackGrad.addColorStop(1, '#e2e8f0');
+          ctx.fillStyle = trackGrad;
+          ctx.fillRect(laneLeft, 0, laneW, H);
+
+          // Subtle track edge shading
+          const edgeLeftGrad = ctx.createLinearGradient(laneLeft, 0, laneLeft + 14, 0);
+          edgeLeftGrad.addColorStop(0, 'rgba(14, 165, 233, 0.14)');
+          edgeLeftGrad.addColorStop(1, 'rgba(14, 165, 233, 0)');
+          ctx.fillStyle = edgeLeftGrad;
+          ctx.fillRect(laneLeft, 0, 14, H);
+
+          const edgeRightGrad = ctx.createLinearGradient(
+            laneLeft + laneW - 14,
+            0,
+            laneLeft + laneW,
+            0
+          );
+          edgeRightGrad.addColorStop(0, 'rgba(14, 165, 233, 0)');
+          edgeRightGrad.addColorStop(1, 'rgba(14, 165, 233, 0.14)');
+          ctx.fillStyle = edgeRightGrad;
+          ctx.fillRect(laneLeft + laneW - 14, 0, 14, H);
+
+          // Vibrant arcade side curb rails
+          ctx.fillStyle = '#0284c7';
+          ctx.fillRect(laneLeft, 0, 4, H);
+          ctx.fillRect(laneLeft + laneW - 4, 0, 4, H);
+          ctx.fillStyle = '#bae6fd';
+          ctx.fillRect(laneLeft + 4, 0, 1.5, H);
+          ctx.fillRect(laneLeft + laneW - 5.5, 0, 1.5, H);
+
+          // Scrolling center divider dashes
+          ctx.strokeStyle = 'rgba(14, 165, 233, 0.30)';
+          ctx.lineWidth = 3;
+          ctx.setLineDash([22, 22]);
+          ctx.lineDashOffset = -sim.trackOffset;
+          ctx.beginPath();
+          ctx.moveTo(laneCenter, 0);
+          ctx.lineTo(laneCenter, H);
+          ctx.stroke();
+          ctx.setLineDash([]);
+
+          // Defense breach line
+          ctx.save();
+          if (sim.breachWarning) {
+            ctx.fillStyle = 'rgba(239, 68, 68, 0.16)';
+            ctx.fillRect(laneLeft + 4, defenseLineY, laneW - 8, H - defenseLineY);
+          } else {
+            ctx.fillStyle = 'rgba(14, 165, 233, 0.06)';
+            ctx.fillRect(laneLeft + 4, defenseLineY, laneW - 8, H - defenseLineY);
+          }
+          ctx.strokeStyle = sim.breachWarning
+            ? 'rgba(220, 38, 38, 0.9)'
+            : 'rgba(100, 116, 139, 0.45)';
+          ctx.lineWidth = sim.breachWarning ? 2.5 : 2;
+          ctx.setLineDash([9, 6]);
+          ctx.beginPath();
+          ctx.moveTo(laneLeft + 6, defenseLineY);
+          ctx.lineTo(laneLeft + laneW - 6, defenseLineY);
+          ctx.stroke();
+          ctx.setLineDash([]);
+          ctx.restore();
+
+          // Subtle launcher aim guide
+          if (appState.gameState === 'PLAYING') {
+            ctx.save();
+            ctx.strokeStyle = 'rgba(2, 132, 199, 0.28)';
+            ctx.lineWidth = 2;
+            ctx.setLineDash([6, 8]);
+            ctx.beginPath();
+            ctx.moveTo(sim.launcher.x, sim.launcher.y - 36);
+            ctx.lineTo(sim.launcher.x, Math.max(70, sim.launcher.y - 240));
+            ctx.stroke();
+            ctx.restore();
+          }
+
+          // Colorful Arcade Gates
+          for (const g of sim.gates) {
+            const isMul = g.op.type === 'mul';
+            const isRare = g.op.tier === 'rare';
+            const isLegendary = g.op.tier === 'legendary';
+            const isMythic = g.op.tier === 'mythic';
+            const scaleOffset = g.pulse * 3;
+            const gx = g.x - scaleOffset;
+            const gy = g.y - scaleOffset * 0.5;
+            const gw = g.w + scaleOffset * 2;
+            const gh = g.h + scaleOffset;
+
+            ctx.fillStyle = isMythic
+              ? 'rgba(147, 51, 234, 0.34)'
+              : isLegendary
+                ? 'rgba(180, 83, 9, 0.30)'
+                : isRare
+                  ? 'rgba(109, 40, 217, 0.28)'
+                  : isMul
+                    ? 'rgba(29, 78, 216, 0.25)'
+                    : 'rgba(4, 120, 87, 0.25)';
+            ctx.beginPath();
+            drawRoundRect(ctx, gx, gy + 4, gw, gh, 10);
+            ctx.fill();
+
+            const gateGrad = ctx.createLinearGradient(gx, gy, gx, gy + gh);
+            if (isMythic) {
+              gateGrad.addColorStop(0, '#e879f9');
+              gateGrad.addColorStop(1, '#9333ea');
+            } else if (isLegendary) {
+              gateGrad.addColorStop(0, '#fbbf24');
+              gateGrad.addColorStop(1, '#d97706');
+            } else if (isRare) {
+              gateGrad.addColorStop(0, '#8b5cf6');
+              gateGrad.addColorStop(1, '#6d28d9');
+            } else if (isMul) {
+              gateGrad.addColorStop(0, '#3b82f6');
+              gateGrad.addColorStop(1, '#1d4ed8');
+            } else {
+              gateGrad.addColorStop(0, '#10b981');
+              gateGrad.addColorStop(1, '#047857');
+            }
+            ctx.fillStyle = gateGrad;
+            ctx.beginPath();
+            drawRoundRect(ctx, gx, gy, gw, gh, 10);
+            ctx.fill();
+
+            ctx.strokeStyle = isMythic
+              ? '#fae8ff'
+              : isLegendary
+                ? '#fef08a'
+                : isRare
+                  ? '#ddd6fe'
+                  : isMul
+                    ? '#bfdbfe'
+                    : '#a7f3d0';
+            ctx.lineWidth = isMythic || isLegendary ? 2.5 : 2;
+            ctx.stroke();
+
+            // Glossy top highlight bar inside gate
+            ctx.fillStyle = 'rgba(255, 255, 255, 0.30)';
+            ctx.beginPath();
+            drawRoundRect(ctx, gx + 5, gy + 3, gw - 10, 6, 3);
+            ctx.fill();
+
+            ctx.fillStyle = '#ffffff';
+            ctx.font = '800 19px "Outfit", system-ui, sans-serif';
+            ctx.textAlign = 'center';
+            ctx.textBaseline = 'middle';
+            ctx.fillText(g.op.label, g.x + g.w / 2, g.y + g.h / 2 + 1);
+          }
+
+          // Player squad units
+          for (const u of sim.playerUnits) {
+            ctx.fillStyle = 'rgba(15, 23, 42, 0.16)';
+            ctx.beginPath();
+            ctx.arc(u.x, u.y + 3, u.r, 0, Math.PI * 2);
+            ctx.fill();
+
+            ctx.fillStyle = '#0284c7';
+            ctx.beginPath();
+            ctx.arc(u.x, u.y, u.r, 0, Math.PI * 2);
+            ctx.fill();
+
+            ctx.strokeStyle = '#bae6fd';
+            ctx.lineWidth = 1.5;
+            ctx.stroke();
+
+            ctx.fillStyle = '#38bdf8';
+            ctx.beginPath();
+            ctx.arc(u.x, u.y - 1, u.r * 0.65, 0, Math.PI * 2);
+            ctx.fill();
+
+            ctx.fillStyle = '#ffffff';
+            ctx.beginPath();
+            ctx.arc(u.x - 1.8, u.y - 2.2, u.r * 0.3, 0, Math.PI * 2);
+            ctx.fill();
+          }
+
+          // Enemy units
+          for (const e of sim.enemyUnits) {
+            ctx.fillStyle = 'rgba(15, 23, 42, 0.2)';
+            ctx.beginPath();
+            ctx.arc(e.x, e.y + 3.5, e.r, 0, Math.PI * 2);
+            ctx.fill();
+
+            ctx.fillStyle = e.isHeavy ? '#b91c1c' : '#ef4444';
+            ctx.beginPath();
+            ctx.arc(e.x, e.y, e.r, 0, Math.PI * 2);
+            ctx.fill();
+
+            ctx.strokeStyle = e.isHeavy ? '#facc15' : '#fecaca';
+            ctx.lineWidth = e.isHeavy ? 2.5 : 1.5;
+            ctx.stroke();
+
+            if (e.showNumber) {
+              ctx.fillStyle = '#ffffff';
+              ctx.font = '700 11px "JetBrains Mono", monospace';
+              ctx.textAlign = 'center';
+              ctx.textBaseline = 'middle';
+              ctx.fillText(String(e.hp), e.x, e.y + 0.5);
+            } else {
+              ctx.fillStyle = 'rgba(255, 255, 255, 0.35)';
+              ctx.beginPath();
+              ctx.arc(e.x - 2, e.y - 2.5, e.r * 0.28, 0, Math.PI * 2);
+              ctx.fill();
+            }
+          }
+
+          // Particles
+          for (const pt of sim.particles) {
+            const alpha = Math.max(0, pt.life / pt.maxLife);
+            ctx.globalAlpha = alpha;
+            ctx.fillStyle = pt.color;
+            ctx.beginPath();
+            ctx.arc(pt.x, pt.y, pt.size * alpha + 1, 0, Math.PI * 2);
+            ctx.fill();
+          }
+          ctx.globalAlpha = 1;
+
+          // Floating text popups
+          for (const ft of sim.floatingTexts) {
+            ctx.globalAlpha = Math.max(0, ft.life / ft.maxLife);
+            ctx.font = '700 14px "JetBrains Mono", monospace';
+            ctx.textAlign = 'center';
+            ctx.textBaseline = 'middle';
+            ctx.lineWidth = 3.5;
+            ctx.strokeStyle = '#ffffff';
+            ctx.strokeText(ft.text, ft.x, ft.y);
+            ctx.fillStyle = ft.color;
+            ctx.fillText(ft.text, ft.x, ft.y);
+          }
+          ctx.globalAlpha = 1;
+
+          drawGun(ctx, sim.launcher.x, sim.launcher.y, sim.recoil);
+
+          ctx.restore();
+        }
+
+        // =========================================================================
+        // Game Actions
+        // =========================================================================
+        function startNewGame() {
+          soundEngine.unlock();
+          appState.isNewBest = false;
+          resetSimulation();
+          appState.gameState = 'PLAYING';
+          syncControlsAndOverlaysUI();
+        }
+
+        function togglePause() {
+          if (appState.gameState === 'PLAYING') {
+            appState.gameState = 'PAUSED';
+            syncControlsAndOverlaysUI();
+          } else if (appState.gameState === 'PAUSED') {
+            appState.gameState = 'PLAYING';
+            syncControlsAndOverlaysUI();
+          }
+        }
+
+        function quitToMenu() {
+          appState.isNewBest = false;
+          resetSimulation();
+          appState.gameState = 'TITLE_MENU';
+          syncControlsAndOverlaysUI();
+        }
+
+        function toggleMute() {
+          appState.muted = !appState.muted;
+          soundEngine.setMuted(appState.muted);
+          syncControlsAndOverlaysUI();
+        }
+
+        function setFireSpeed(nextSpeed) {
+          appState.fireSpeed = nextSpeed;
+          syncControlsAndOverlaysUI();
+        }
+
+        function cycleFireSpeed() {
+          const next = appState.fireSpeed === 1 ? 1.5 : appState.fireSpeed === 1.5 ? 2 : 1;
+          setFireSpeed(next);
+        }
+
+        function setTitleDifficulty(nextDiff) {
+          appState.difficulty = nextDiff;
+          syncControlsAndOverlaysUI();
+        }
+
+        // =========================================================================
+        // Event Listeners & Fullscreen Resize
+        // =========================================================================
+        dom.btnTitleStart.addEventListener('click', startNewGame);
+        dom.btnHudPause.addEventListener('click', togglePause);
+        dom.btnPauseResume.addEventListener('click', togglePause);
+        dom.btnPauseRestart.addEventListener('click', startNewGame);
+        dom.btnGameoverRetry.addEventListener('click', startNewGame);
+        dom.btnHudQuit.addEventListener('click', quitToMenu);
+        dom.btnPauseQuit.addEventListener('click', quitToMenu);
+        dom.btnGameoverQuit.addEventListener('click', quitToMenu);
+        dom.btnMute.addEventListener('click', toggleMute);
+        dom.btnHudFireSpeed.addEventListener('click', cycleFireSpeed);
+
+        dom.titleDifficultyBtns.forEach((btn) => {
+          btn.addEventListener('click', () => setTitleDifficulty(btn.dataset.difficulty));
         });
-      }
 
-      for (const en of enemies) {
-        ctx.fillStyle = "rgba(239, 68, 68, 0.25)";
-        ctx.strokeStyle = "#ef4444";
-        ctx.lineWidth = 2.5;
-        ctx.beginPath();
-        ctx.arc(en.x, en.y, en.r, 0, Math.PI * 2);
-        ctx.fill();
-        ctx.stroke();
+        dom.fireSpeedBtns.forEach((btn) => {
+          btn.addEventListener('click', () => setFireSpeed(Number(btn.dataset.fireSpeed)));
+        });
 
-        ctx.fillStyle = "#fecaca";
-        ctx.font = "800 14px system-ui, sans-serif";
-        ctx.textAlign = "center";
-        ctx.textBaseline = "middle";
-        ctx.fillText(String(en.power), en.x, en.y);
-      }
+        // Canvas pointer steering
+        canvas.addEventListener('pointerdown', (e) => {
+          if (appState.gameState !== 'PLAYING') return;
+          soundEngine.unlock();
+          sim.pointerActive = true;
+          try {
+            canvas.setPointerCapture(e.pointerId);
+          } catch (_) {
+            // Ignore pointer capture errors
+          }
+          const rect = canvas.getBoundingClientRect();
+          clampLauncherX(e.clientX - rect.left);
+        });
 
-      const playerY = height * 0.78;
-      const visualCount = Math.min(28, Math.max(1, Math.floor(crowd)));
-      for (let i = 0; i < visualCount; i++) {
-        const angle = i * 2.39996;
-        const radius = i === 0 ? 0 : Math.min(44, Math.sqrt(i) * 7.5);
-        const rx = playerX + Math.cos(angle) * radius;
-        const ry = playerY + Math.sin(angle) * radius * 0.75;
+        canvas.addEventListener('pointermove', (e) => {
+          if (appState.gameState !== 'PLAYING') return;
+          if (!sim.pointerActive && e.buttons === 0 && e.pointerType !== 'touch') {
+            return;
+          }
+          const rect = canvas.getBoundingClientRect();
+          clampLauncherX(e.clientX - rect.left);
+        });
 
-        ctx.fillStyle = i === 0 ? "#38bdf8" : "#7dd3fc";
-        ctx.beginPath();
-        ctx.arc(rx, ry, i === 0 ? 8 : 6, 0, Math.PI * 2);
-        ctx.fill();
-      }
+        function handlePointerUp(e) {
+          sim.pointerActive = false;
+          try {
+            if (canvas.hasPointerCapture(e.pointerId)) {
+              canvas.releasePointerCapture(e.pointerId);
+            }
+          } catch (_) {
+            // Ignore pointer release errors
+          }
+        }
 
-      for (const p of particles) {
-        ctx.globalAlpha = Math.max(0, p.life / p.maxLife);
-        ctx.fillStyle = p.color;
-        ctx.beginPath();
-        ctx.arc(p.x, p.y, 4, 0, Math.PI * 2);
-        ctx.fill();
-      }
-      ctx.globalAlpha = 1;
+        canvas.addEventListener('pointerup', handlePointerUp);
+        canvas.addEventListener('pointercancel', handlePointerUp);
 
-      for (const pop of popups) {
-        ctx.globalAlpha = Math.max(0, pop.life / 0.85);
-        ctx.fillStyle = pop.color;
-        ctx.font = "900 15px system-ui, sans-serif";
-        ctx.textAlign = "center";
-        ctx.fillText(pop.text, pop.x, pop.y);
-      }
-      ctx.globalAlpha = 1;
-    }
+        // Smooth native touch fallback for mobile WebViews
+        canvas.addEventListener(
+          'touchstart',
+          (e) => {
+            if (appState.gameState !== 'PLAYING') return;
+            if (e.cancelable) e.preventDefault();
+            soundEngine.unlock();
+            if (e.touches && e.touches.length > 0) {
+              const rect = canvas.getBoundingClientRect();
+              clampLauncherX(e.touches[0].clientX - rect.left);
+            }
+          },
+          { passive: false }
+        );
 
-    let lastTime = performance.now();
-    function loop(now) {
-      const dt = Math.min(0.05, (now - lastTime) / 1000);
-      lastTime = now;
-      update(dt);
-      draw();
-      requestAnimationFrame(loop);
-    }
-    requestAnimationFrame(loop);
-  </script>
-</body>
+        canvas.addEventListener(
+          'touchmove',
+          (e) => {
+            if (appState.gameState !== 'PLAYING') return;
+            if (e.cancelable) e.preventDefault();
+            if (e.touches && e.touches.length > 0) {
+              const rect = canvas.getBoundingClientRect();
+              clampLauncherX(e.touches[0].clientX - rect.left);
+            }
+          },
+          { passive: false }
+        );
+
+        // Keyboard controls
+        window.addEventListener('keydown', (e) => {
+          if (e.key === 'ArrowLeft' || e.key === 'a' || e.key === 'A') {
+            sim.keys.left = true;
+          }
+          if (e.key === 'ArrowRight' || e.key === 'd' || e.key === 'D') {
+            sim.keys.right = true;
+          }
+
+          if (e.key === 'Escape' || e.key === 'p' || e.key === 'P') {
+            if (appState.gameState === 'PLAYING' || appState.gameState === 'PAUSED') {
+              e.preventDefault();
+              togglePause();
+            }
+          } else if (e.key === 'm' || e.key === 'M') {
+            e.preventDefault();
+            toggleMute();
+          } else if (e.key === 'f' || e.key === 'F') {
+            e.preventDefault();
+            cycleFireSpeed();
+          } else if (e.key === 'Enter' || e.key === ' ') {
+            if (appState.gameState === 'TITLE_MENU' || appState.gameState === 'GAME_OVER') {
+              e.preventDefault();
+              startNewGame();
+            }
+          }
+        });
+
+        window.addEventListener('keyup', (e) => {
+          if (e.key === 'ArrowLeft' || e.key === 'a' || e.key === 'A') {
+            sim.keys.left = false;
+          }
+          if (e.key === 'ArrowRight' || e.key === 'd' || e.key === 'D') {
+            sim.keys.right = false;
+          }
+        });
+
+        // Fullscreen resize & orientation handling
+        window.addEventListener('resize', resizeGameToFullScreen);
+        window.addEventListener('orientationchange', () => {
+          resizeGameToFullScreen();
+          setTimeout(resizeGameToFullScreen, 60);
+        });
+        resizeGameToFullScreen();
+
+        resetSimulation();
+        syncControlsAndOverlaysUI();
+
+        // Main animation loop
+        let lastTime = performance.now();
+        function tick(now) {
+          const dt = Math.min(0.05, Math.max(0, (now - lastTime) / 1000));
+          lastTime = now;
+
+          if (appState.gameState === 'PLAYING') {
+            updateSimulation(dt);
+          }
+          renderScene();
+          requestAnimationFrame(tick);
+        }
+
+        requestAnimationFrame(tick);
+
+        // =========================================================================
+        // PWA Service Worker, Install Prompt & Offline Status
+        // =========================================================================
+        if ('serviceWorker' in navigator) {
+          window.addEventListener('load', () => {
+            navigator.serviceWorker.register('/sw.js').catch(() => {
+              // Service worker registration skipped if unsupported in current context
+            });
+          });
+        }
+
+        let deferredInstallPrompt = null;
+        let isAppInstalled =
+          window.matchMedia('(display-mode: standalone)').matches ||
+          window.navigator.standalone === true;
+        const isIOSDevice = /iphone|ipad|ipod/.test(window.navigator.userAgent.toLowerCase());
+
+        function updateInstallButtonUI() {
+          if (isAppInstalled) {
+            toggleVisible(dom.btnInstallPwa, false);
+            toggleVisible(dom.btnDownloadApk, false);
+            return;
+          }
+          toggleVisible(dom.btnDownloadApk, true);
+          if (deferredInstallPrompt) {
+            dom.installPwaLabel.textContent = 'Install App';
+            toggleVisible(dom.btnInstallPwa, true);
+          } else if (isIOSDevice) {
+            dom.installPwaLabel.textContent = 'Install on iOS';
+            toggleVisible(dom.btnInstallPwa, true);
+          } else {
+            toggleVisible(dom.btnInstallPwa, false);
+          }
+        }
+
+        window.addEventListener('beforeinstallprompt', (e) => {
+          e.preventDefault();
+          deferredInstallPrompt = e;
+          updateInstallButtonUI();
+        });
+
+        window.addEventListener('appinstalled', () => {
+          isAppInstalled = true;
+          deferredInstallPrompt = null;
+          updateInstallButtonUI();
+        });
+
+        dom.btnInstallPwa.addEventListener('click', async () => {
+          if (deferredInstallPrompt) {
+            deferredInstallPrompt.prompt();
+            try {
+              const choice = await deferredInstallPrompt.userChoice;
+              if (choice && choice.outcome === 'accepted') {
+                isAppInstalled = true;
+              }
+            } catch (_) {
+              // Ignore prompt cancellation errors
+            }
+            deferredInstallPrompt = null;
+            updateInstallButtonUI();
+          } else if (isIOSDevice) {
+            toggleVisible(dom.modalIosInstall, true);
+          }
+        });
+
+        dom.btnIosInstallClose.addEventListener('click', () => {
+          toggleVisible(dom.modalIosInstall, false);
+        });
+
+        dom.modalIosInstall.addEventListener('click', (e) => {
+          if (e.target === dom.modalIosInstall) {
+            toggleVisible(dom.modalIosInstall, false);
+          }
+        });
+
+        function updateOnlineStatus() {
+          toggleVisible(dom.offlineBanner, navigator.onLine === false);
+        }
+
+        async function openApkDownloadModal() {
+          toggleVisible(dom.modalApkDownload, true);
+          toggleVisible(dom.linkApkDirect, false);
+          toggleVisible(dom.btnApkPwaFallback, !!deferredInstallPrompt);
+          dom.apkStatusText.textContent = 'Checking APK package availability...';
+
+          try {
+            const res = await fetch('/crowd-surge.apk', { method: 'HEAD', cache: 'no-store' });
+            const ct = (res.headers.get('content-type') || '').toLowerCase();
+            if (res.ok && !ct.includes('text/html')) {
+              dom.apkStatusText.textContent =
+                'Ready to download! Tap below to save Crowd-Surge.apk to your device.';
+              toggleVisible(dom.linkApkDirect, true);
+              return;
+            }
+          } catch (_) {
+            // Fall through to build instructions
+          }
+
+          dom.apkStatusText.innerHTML =
+            'No compiled <code>crowd-surge.apk</code> binary is uploaded yet (Android SDK/JDK is required to compile APKs). Package this URL at <strong>pwabuilder.com</strong> and place the file at <code>public/crowd-surge.apk</code> to enable direct 1-tap APK download here.';
+        }
+
+        dom.btnDownloadApk.addEventListener('click', openApkDownloadModal);
+
+        dom.btnApkPwaFallback.addEventListener('click', async () => {
+          if (!deferredInstallPrompt) return;
+          deferredInstallPrompt.prompt();
+          try {
+            const choice = await deferredInstallPrompt.userChoice;
+            if (choice && choice.outcome === 'accepted') {
+              isAppInstalled = true;
+              toggleVisible(dom.modalApkDownload, false);
+            }
+          } catch (_) {
+            // Ignore cancellation
+          }
+          deferredInstallPrompt = null;
+          updateInstallButtonUI();
+        });
+
+        dom.btnApkModalClose.addEventListener('click', () => {
+          toggleVisible(dom.modalApkDownload, false);
+        });
+
+        dom.modalApkDownload.addEventListener('click', (e) => {
+          if (e.target === dom.modalApkDownload) {
+            toggleVisible(dom.modalApkDownload, false);
+          }
+        });
+
+        window.addEventListener('online', updateOnlineStatus);
+        window.addEventListener('offline', updateOnlineStatus);
+
+        updateInstallButtonUI();
+        updateOnlineStatus();
+      })();
+    </script>
+  </body>
 </html>
